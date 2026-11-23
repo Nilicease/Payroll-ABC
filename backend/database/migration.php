@@ -2,6 +2,16 @@
 
 require_once __DIR__ . '/../config/database.php';
 
+// Enable foreign key enforcement for this PDO connection.
+$pdo->exec("PRAGMA foreign_keys = ON");
+
+// Verify that foreign keys are enabled.
+$foreignKeys = $pdo->query("PRAGMA foreign_keys")->fetchColumn();
+
+if ((int) $foreignKeys !== 1) {
+    throw new RuntimeException("SQLite foreign key enforcement is disabled.");
+}
+
 // Ensure a fresh checkout can create its local SQLite database directory.
 if (!is_dir(dirname($databasePath)) && !mkdir(dirname($databasePath), 0775, true)) {
     throw new RuntimeException('Could not create the SQLite database directory.');
@@ -43,6 +53,15 @@ foreach ($files as $file) {
 
         // Load the migration function and pass it the shared PDO connection.
         $migration = require $file;
+
+        // var_dump($filename, gettype($migration), is_callable($migration));
+
+        // if (!is_callable($migration)) {
+        //     throw new RuntimeException(
+        //         "Migration {$filename} does not return a callable."
+        //     );
+        // }
+
         $migration($pdo);
 
         // Record success only after the migration function completes.

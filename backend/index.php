@@ -25,7 +25,7 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 function Route( $serverMethod, $pathURL, $callback ) {
     global $method, $path;
     if ( $path == $pathURL && $method == $serverMethod ) {
-        $callback();
+        echo $callback();
         exit;
     }
 }

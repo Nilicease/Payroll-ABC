@@ -1,9 +1,8 @@
 <?php
-
 // Create the table used to store login accounts and their access status.
 return function (PDO $pdo) {
     $sql = "
-        CREATE TABLE users (
+        CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
             password TEXT NOT NULL,

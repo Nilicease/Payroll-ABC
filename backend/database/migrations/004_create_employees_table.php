@@ -2,7 +2,7 @@
 
 return function(PDO $pdo) {
     $sql = "
-        CREATE TABLE employees (
+        CREATE TABLE IF NOT EXISTS employees (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             employee_number TEXT NOT NULL UNIQUE,
             first_name TEXT NOT NULL,
@@ -12,7 +12,7 @@ return function(PDO $pdo) {
             phone TEXT,
             sex TEXT CHECK (sex IN ('female', 'male', 'other', 'unspecified')),
             birthday TEXT,
-            civil_status TEXT,
+            civil_status TEXT CHECK (civil_status IN ('single', 'married', 'widowed', 'divorced', 'seperated')),
             department_id INTEGER,
             position_id INTEGER,
             hire_date TEXT NOT NULL,
