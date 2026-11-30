@@ -7,11 +7,38 @@
 </head>
 <body>
 
-    <form action="success" method="post" id="formLink">
-        <input type="email" name="email" id="email">
-        <button>submit</button>
+    <form id="loginForm">
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
     </form>
+    <pre id="apiResult" aria-live="polite"></pre>
 
     <script src="js/api.js"></script>
+    <script>
+        const loginForm = document.querySelector("#loginForm");
+        const apiResult = document.querySelector("#apiResult");
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            apiResult.textContent = "Signing in...";
+
+            try {
+                const result = await PayrollApi.auth.login({
+                    email: loginForm.elements.email.value,
+                    password: loginForm.elements.password.value,
+                });
+                apiResult.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                apiResult.textContent = JSON.stringify(
+                    error.payload || { status: "error", message: error.message },
+                    null,
+                    2
+                );
+            }
+        });
+    </script>
 </body>
 </html>

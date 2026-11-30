@@ -1,0 +1,20 @@
+CREATE TABLE payroll_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    period_id INTEGER NOT NULL,
+    employee_id INTEGER NOT NULL,
+    basic_pay_php REAL NOT NULL DEFAULT 0,
+    overtime_pay_php REAL NOT NULL DEFAULT 0,
+    allowance_php REAL NOT NULL DEFAULT 0,
+    gross_pay_php REAL NOT NULL DEFAULT 0,
+    total_deductions_php REAL NOT NULL DEFAULT 0,
+    net_pay_php REAL NOT NULL DEFAULT 0,
+    holiday_premium_php REAL NOT NULL DEFAULT 0,
+    night_shift_differential_php REAL NOT NULL DEFAULT 0,
+    rest_day_premium_php REAL NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Released')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (period_id) REFERENCES payroll_periods(id) ON DELETE RESTRICT,
+    FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT,
+    UNIQUE(period_id, employee_id)
+);

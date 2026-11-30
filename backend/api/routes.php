@@ -1,76 +1,56 @@
 <?php
 
-Route('POST', '/login', function () {
+declare(strict_types=1);
 
-    global $pdo;
+use Payroll\Http\Request;
 
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
+// Keep this file as HTTP wiring only; endpoint behavior lives in controllers.
+Route('POST', '/login', fn () => $GLOBALS['authController']->login(Request::jsonBody()));
+Route('POST', '/logout', fn () => $GLOBALS['authController']->logout());
+Route('GET', '/whoami', fn () => $GLOBALS['authController']->whoAmI());
 
-    // 1. Read JSON request body
-    $data = json_decode(file_get_contents('php://input'), true);
+Route('GET', '/users', fn () => $GLOBALS['userController']->list());
+Route('POST', '/users', fn () => $GLOBALS['userController']->create(Request::jsonBody()));
+Route('POST', '/users/status', fn () => $GLOBALS['userController']->setStatus(Request::jsonBody()));
 
-    $email = trim($data['email'] ?? '');
-    $password = $data['password'] ?? '';
+Route('GET', '/employees', fn () => $GLOBALS['employeeController']->list(
+    (string) Request::query('search', '')
+));
+Route('POST', '/employees', fn () => $GLOBALS['employeeController']->create(Request::jsonBody()));
+Route('POST', '/employees/status', fn () => $GLOBALS['employeeController']->setStatus(Request::jsonBody()));
 
-    // 2. Validate input
-    if ($email === '' || $password === '') {
-        http_response_code(400);
+Route('POST', '/attendance', fn () => $GLOBALS['attendanceController']->record(Request::jsonBody()));
+Route('GET', '/attendance', fn () => $GLOBALS['attendanceController']->list(
+    Request::query('employee_id') === null ? null : (int) Request::query('employee_id')
+));
 
-        return json_encode([
-            'success' => false,
-            'message' => 'Email and password are required.'
-        ]);
-    }
+Route('POST', '/payroll/periods', fn () => $GLOBALS['payrollPeriodController']->create(Request::jsonBody()));
+Route('GET', '/payroll/periods', fn () => $GLOBALS['payrollPeriodController']->list());
+Route('POST', '/payroll/process', fn () => $GLOBALS['payrollController']->process(
+    (int) (Request::jsonBody()['period_id'] ?? 0)
+));
+Route('GET', '/payroll/register', fn () => $GLOBALS['payrollController']->register(
+    (int) Request::query('period_id', 0)
+));
+Route('POST', '/payroll/approve', fn () => $GLOBALS['payrollPeriodController']->approve(Request::jsonBody()));
+Route('POST', '/payroll/release', fn () => $GLOBALS['payrollPeriodController']->release(Request::jsonBody()));
 
-    // 3. Find user
-    $sql = "SELECT id, email, password, role, status FROM users WHERE email = ?";
+Route('GET', '/payslip', fn () => $GLOBALS['payslipController']->show(
+    (int) Request::query('employee_id', 0),
+    (int) Request::query('period_id', 0)
+));
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$email]);
+Route('GET', '/reports/remittance', fn () => $GLOBALS['reportController']->remittance(
+    (int) Request::query('period_id', 0)
+));
+Route('GET', '/reports/attendance', fn () => $GLOBALS['reportController']->attendance(
+    Request::query('start_date') === null ? null : (string) Request::query('start_date'),
+    Request::query('end_date') === null ? null : (string) Request::query('end_date')
+));
+Route('GET', '/reports/department-cost', fn () => $GLOBALS['reportController']->departmentCost(
+    (int) Request::query('period_id', 0)
+));
+Route('GET', '/audit', fn () => $GLOBALS['auditController']->list());
 
-    $user = $stmt->fetch();
-
-    // 4. Verify password
-    if (
-        !$user
-        || $user['status'] !== 'active'
-        || !password_verify($password, $user['password'])
-    ) {
-
-        http_response_code(401);
-
-        return json_encode([
-            'success' => false,
-            'message' => 'Invalid email or password.'
-        ]);
-    }
-
-    // 5. Regenerate session ID
-    session_regenerate_id(true);
-
-    // 6. Save authenticated user information
-    $_SESSION['user_id'] = $user['id'];
-    $_SESSION['username'] = $user['email'];
-    $_SESSION['role'] = $user['role'];
-
-    // 7. Return response
-    return json_encode([
-        'success' => true,
-        'message' => 'Login successful.',
-        'user' => [
-            'id' => $user['id'],
-            'username' => $user['email'],
-            'email' => $user['email'],
-            'role' => $user['role']
-        ]
-    ]);
-});
-
-Route('POST', '/success', function () {
-    return json_encode([
-        'success' => true,
-        'message' => 'Hello'
-    ]);
-});
+Route('GET', '/holidays', fn () => $GLOBALS['holidayController']->list());
+Route('POST', '/holidays', fn () => $GLOBALS['holidayController']->create(Request::jsonBody()));

@@ -1,0 +1,22 @@
+CREATE TABLE attendance_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER NOT NULL,
+    attendance_date TEXT NOT NULL,
+    time_in TEXT,
+    time_out TEXT,
+    unpaid_break_minutes INTEGER NOT NULL DEFAULT 60,
+    worked_hours REAL NOT NULL DEFAULT 0,
+    overtime_hours REAL NOT NULL DEFAULT 0,
+    tardiness_minutes INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL CHECK (status IN ('Present', 'Late', 'Absent', 'Overtime')),
+    started_at TEXT,
+    ended_at TEXT,
+    break_started_at TEXT,
+    break_ended_at TEXT,
+    is_rest_day INTEGER NOT NULL DEFAULT 0 CHECK (is_rest_day IN (0, 1)),
+    corrected_at TEXT,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT,
+    UNIQUE(employee_id, attendance_date)
+);

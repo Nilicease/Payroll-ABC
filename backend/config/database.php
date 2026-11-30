@@ -10,8 +10,9 @@ try {
         PDO::ERRMODE_EXCEPTION
     );
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-    // $pdo->exec('PRAGMA foreign_keys = ON');
-    // $pdo->exec('PRAGMA busy_timeout = 5000');
+    // SQLite enforces relational integrity per connection, so enable it here.
+    $pdo->exec('PRAGMA foreign_keys = ON');
+    $pdo->exec('PRAGMA busy_timeout = 5000');
 
 } catch (PDOException $e) {
     error_log('Database connection failed: ' . $e->getMessage());

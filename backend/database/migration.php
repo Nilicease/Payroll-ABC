@@ -54,13 +54,9 @@ foreach ($files as $file) {
         // Load the migration function and pass it the shared PDO connection.
         $migration = require $file;
 
-        // var_dump($filename, gettype($migration), is_callable($migration));
-
-        // if (!is_callable($migration)) {
-        //     throw new RuntimeException(
-        //         "Migration {$filename} does not return a callable."
-        //     );
-        // }
+        if (!is_callable($migration)) {
+            throw new RuntimeException("Migration {$filename} must return a callable.");
+        }
 
         $migration($pdo);
 

@@ -26,4 +26,5 @@ return function(PDO $pdo) {
     ";
 
     $pdo->exec($sql);
+
 };
