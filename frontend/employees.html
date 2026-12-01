@@ -11,11 +11,38 @@
 <body>
   <h1>Employees</h1>
 
-  <!-- Search box and button -->
   <input type="text" id="searchBox" placeholder="Search by name or ID">
   <button id="addBtn">Add Employee</button>
 
-  <!-- The table: JavaScript fills in the rows -->
+  <!-- NEW: the form. It stays hidden until the button is clicked -->
+  <form id="employeeForm" hidden>
+    <h2>Add Employee</h2>
+
+    <label for="empName">Name</label>
+    <input type="text" id="empName" required>
+
+    <label for="empPosition">Position</label>
+    <input type="text" id="empPosition" required>
+
+    <label for="empDepartment">Department</label>
+    <select id="empDepartment" required>
+      <option value="">Select department</option>
+      <option value="Operations">Operations</option>
+      <option value="Finance">Finance</option>
+      <option value="HR Department">HR Department</option>
+      <option value="IT Department">IT Department</option>
+    </select>
+
+    <label for="empStatus">Status</label>
+    <select id="empStatus">
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+
+    <button type="submit">Save</button>
+    <button type="button" id="cancelBtn">Cancel</button>
+  </form>
+
   <table border="1">
     <thead>
       <tr>
@@ -29,7 +56,6 @@
     <tbody id="employeeTableBody"></tbody>
   </table>
 
-  <!-- Loads our JavaScript file -->
   <script src="js/employees.js"></script>
 </body>
 </html>
