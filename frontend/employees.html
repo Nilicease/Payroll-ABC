@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payroll | Employees</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <h1>Employees</h1>
+
+  <!-- Search box and button -->
+  <input type="text" id="searchBox" placeholder="Search by name or ID">
+  <button id="addBtn">Add Employee</button>
+
+  <!-- The table: JavaScript fills in the rows -->
+  <table border="1">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Position</th>
+        <th>Department</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="employeeTableBody"></tbody>
+  </table>
+
+  <!-- Loads our JavaScript file -->
+  <script src="js/employees.js"></script>
+</body>
+</html>
