@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayrollPro | Profile</title>
+
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div><b>PayrollPro</b><small>Smart Payroll Solution</small></div></div>
+  <nav class="nav" aria-label="Main">
+    <a href="#">Dashboard</a>
+    <a href="#">Employees</a>
+    <a href="#">Departments</a>
+    <a href="#">Positions</a>
+    <a href="#">Attendance</a>
+    <a href="#">Payroll</a>
+    <a href="#">Reports</a>
+    <a href="#" class="active" aria-current="page">Settings</a>
+  </nav>
+  <div class="user">
+    <div class="me"><div class="avatar">JS</div><div><b>John Santos</b><br><small>Administrator</small></div></div>
+    <a href="#" style="padding:0 8px">Logout</a>
+  </div>
+</aside>
+<main>
+  <div class="topbar">
+    <input class="search" type="search" placeholder="Search employees, departments..." aria-label="Search">
+    <span class="grow"></span>
+    <span class="bell" aria-label="2 notifications">🔔<i>2</i></span>
+    <span class="month">Nov 2026</span>
+  </div>
+
+  <div class="head">
+    <div>
+      <h1>Profile &amp; Configuration</h1>
+    </div>
+    <button class="btn" id="saveAll">Save changes</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="profile">Profile</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="payroll">Payroll rules</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="notify">Notifications</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="security">Security</button>
+  </div>
+  <section class="panel on" id="profile">
+    <div class="grid">
+      <div class="card profile">
+        <div class="avatar lg">JS</div>
+        <h3>John Santos</h3>
+        <p class="role">Administrator</p>
+        <span class="badge">Active</span>
+        <div class="stats"><div><b>128</b><small>Employees</small></div><div><b>4</b><small>Departments</small></div></div>
+        <button class="btn ghost" style="margin-top:20px;width:100%">Change photo</button>
+      </div>
+      <form class="card" id="profileForm" novalidate>
+        <h2>Personal information</h2>
+        <div class="form">
+          <div class="field"><label for="fn">First name</label><input id="fn" value="John" required></div>
+          <div class="field"><label for="ln">Last name</label><input id="ln" value="Santos" required></div>
+          <div class="field"><label for="em">Email</label><input id="em" type="email" value="john.santos@company.ph" required><span class="err" id="emErr"></span></div>
+          <div class="field"><label for="ph">Phone</label><input id="ph" type="tel" value="+63 917 123 4567"></div>
+          <div class="field"><label for="role">Role</label><select id="role"><option selected>Administrator</option><option>HR Manager</option><option>Accountant</option></select></div>
+          <div class="field"><label for="dept">Department</label><select id="dept"><option>Human Resources</option><option selected>Information Technology</option><option>Finance</option><option>Operations</option></select></div>
+        </div>
+        <div class="actions"><button type="reset" class="btn ghost">Cancel</button><button type="submit" class="btn">Save profile</button></div>
+      </form>
+    </div>
+  </section>
+  <section class="panel" id="payroll">
+    <div class="card">
+      <h2>Payroll rules</h2>
+      <p class="sub">These settings apply to every payroll you generate.</p>
+      <div class="form">
+        <div class="field"><label for="co">Company name</label><input id="co" value="ABC Corporation"></div>
+        <div class="field"><label for="cur">Currency</label><select id="cur"><option selected>Philippine Peso (₱)</option><option>US Dollar ($)</option></select></div>
+        <div class="field"><label for="cyc">Pay cycle</label><select id="cyc"><option>Weekly</option><option selected>Semi-monthly (15th &amp; 30th)</option><option>Monthly</option></select></div>
+        <div class="field"><label for="hrs">Work hours per day</label><input id="hrs" type="number" value="8" min="1" max="24"></div>
+        <div class="field"><label for="ot">Overtime rate</label><input id="ot" type="number" value="1.25" step="0.05" min="1"></div>
+        <div class="field"><label for="late">Late grace period (minutes)</label><input id="late" type="number" value="10" min="0"></div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="row"><div><b>SSS contributions</b><small>Deduct SSS from each payslip</small></div><label class="switch"><input type="checkbox" checked aria-label="SSS"><span></span></label></div>
+        <div class="row"><div><b>PhilHealth</b><small>Deduct PhilHealth from each payslip</small></div><label class="switch"><input type="checkbox" checked aria-label="PhilHealth"><span></span></label></div>
+        <div class="row"><div><b>Pag-IBIG</b><small>Deduct Pag-IBIG from each payslip</small></div><label class="switch"><input type="checkbox" checked aria-label="Pag-IBIG"><span></span></label></div>
+        <div class="row"><div><b>Withholding tax</b><small>Compute income tax automatically</small></div><label class="switch"><input type="checkbox" checked aria-label="Withholding tax"><span></span></label></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="notify">
+    <div class="card">
+      <h2>Notifications</h2>
+      <p class="sub">Choose what you want to hear about.</p>
+      <div class="row"><div><b>Payroll generated</b><small>When a payroll run finishes</small></div><label class="switch"><input type="checkbox" checked aria-label="Payroll generated"><span></span></label></div>
+      <div class="row"><div><b>New employee registered</b><small>When someone is added to the system</small></div><label class="switch"><input type="checkbox" checked aria-label="New employee"><span></span></label></div>
+      <div class="row"><div><b>Attendance updates</b><small>When attendance records change</small></div><label class="switch"><input type="checkbox" aria-label="Attendance updates"><span></span></label></div>
+      <div class="row"><div><b>Email summaries</b><small>Get a weekly summary by email</small></div><label class="switch"><input type="checkbox" aria-label="Email summaries"><span></span></label></div>
+    </div>
+  </section>
+  <section class="panel" id="security">
+    <form class="card" id="pwForm" novalidate style="max-width:560px">
+      <h2>Change password</h2>
+      <p class="sub">Use at least 8 characters.</p>
+      <div class="form" style="grid-template-columns:1fr">
+        <div class="field"><label for="cp">Current password</label><input id="cp" type="password"></div>
+        <div class="field"><label for="np">New password</label><input id="np" type="password"></div>
+        <div class="field"><label for="rp">Confirm new password</label><input id="rp" type="password"><span class="err" id="pwErr"></span></div>
+      </div>
+      <div class="actions"><button type="submit" class="btn">Update password</button></div>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+
+</body>
+</html>
