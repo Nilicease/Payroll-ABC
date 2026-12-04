@@ -1,0 +1,203 @@
+
+/* ==============================
+   GENERAL SETTINGS
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+}
+
+/* ==============================
+   DASHBOARD CONTAINER
+============================== */
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ==============================
+   SIDEBAR
+============================== */
+
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    margin-bottom: 40px;
+}
+
+.logo h2 {
+    font-size: 23px;
+    margin-bottom: 5px;
+    color: var(--text-sidebar);
+}
+
+.logo p {
+    font-size: 12px;
+    color: #D0D3D5;
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.navigation a,
+.sidebar-bottom a {
+    text-decoration: none;
+    color: var(--text-sidebar);
+    padding: 13px 15px;
+    border-radius: var(--radius-md);
+    transition: var(--duration-normal);
+}
+
+.navigation a:hover,
+.navigation a.active,
+.sidebar-bottom a:hover {
+    background-color: var(--brand-terracotta);
+    color: #FFFFFF;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+/* ==============================
+   MAIN CONTENT
+============================== */
+
+.main-content {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+    background-color: var(--bg-page);
+}
+
+/* ==============================
+   HEADER
+============================== */
+
+.dashboard-header {
+    margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+    font-size: 28px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.dashboard-header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* ==============================
+   SUMMARY CARDS
+============================== */
+
+.summary-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background-color: var(--bg-card);
+    padding: 25px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-default);
+    border-left: 4px solid var(--brand-terracotta);
+}
+
+.summary-card h3 {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.summary-card p {
+    color: var(--text-primary);
+    font-size: 27px;
+    font-weight: bold;
+}
+
+/* ==============================
+   CONTENT SECTIONS
+============================== */
+
+.content-section {
+    background-color: var(--bg-card);
+    padding: 25px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-md);
+}
+
+.content-section h2 {
+    font-size: 19px;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+}
+
+.content-section p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 1000px) {
+    .summary-section {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .navigation {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar-bottom {
+        margin-top: 20px;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .summary-section {
+        grid-template-columns: 1fr;
+    }
+}
