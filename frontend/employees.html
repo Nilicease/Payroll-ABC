@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="css/employees.css">
 </head>
 <body>
-  <div class="app">
+  <p id="pageMessage" class="page-message" role="status" aria-live="polite" hidden></p>
+  <div class="app" id="employeeApp" hidden>
 
     <!-- LEFT: sidebar -->
     <aside class="sidebar">
@@ -33,10 +34,10 @@
       </nav>
 
       <div class="user">
-        <div class="avatar">JS</div>
+        <div class="avatar" id="userAvatar">?</div>
         <div>
-          <strong>John Santos</strong>
-          <small>Administrator</small>
+          <strong id="userEmail">Loading account...</strong>
+          <small id="userRole"></small>
         </div>
       </div>
     </aside>
@@ -46,6 +47,9 @@
 
       <header class="topbar">
         <input type="text" id="searchBox" placeholder="Search by name or ID...">
+        <select id="departmentFilter" aria-label="Filter by department">
+          <option value="">All departments</option>
+        </select>
       </header>
 
       <div class="page-head">
@@ -53,7 +57,7 @@
           <h1>Employees</h1>
           <p>Manage your employee records.</p>
         </div>
-        <button id="addBtn" class="btn-primary">+ Add Employee</button>
+        <button id="addBtn" class="btn-primary" hidden>+ Add Employee</button>
       </div>
 
       <!-- Summary cards -->
@@ -61,48 +65,78 @@
         <div class="card stat"><span>Total Employees</span><strong id="statTotal">0</strong></div>
         <div class="card stat"><span>Active</span><strong id="statActive">0</strong></div>
         <div class="card stat"><span>Inactive</span><strong id="statInactive">0</strong></div>
+        <div class="card stat"><span>Terminated</span><strong id="statTerminated">0</strong></div>
       </section>
 
-      <!-- Add Employee form (hidden until the button is clicked) -->
-      <form id="employeeForm" class="card form-card" hidden>
-        <h2>Add Employee</h2>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="empName">Name</label>
-            <input type="text" id="empName" required>
+      <dialog id="employeeDialog" class="modal" aria-labelledby="employeeFormTitle">
+        <form id="employeeForm" class="modal-card">
+          <div class="modal-heading">
+            <div>
+              <p class="eyebrow">EMPLOYEE RECORD</p>
+              <h2 id="employeeFormTitle">Add Employee</h2>
+            </div>
+            <button type="button" class="icon-button" id="closeEmployeeDialog" aria-label="Close dialog">×</button>
           </div>
 
-          <div class="field">
-            <label for="empPosition">Position</label>
-            <input type="text" id="empPosition" required>
+          <div class="form-grid">
+            <div class="field">
+              <label for="empName">Name</label>
+              <input type="text" id="empName" required>
+            </div>
+
+            <div class="field">
+              <label for="empPosition">Position</label>
+              <input type="text" id="empPosition" required>
+            </div>
+
+            <div class="field">
+              <label for="empDepartment">Department</label>
+              <select id="empDepartment" required>
+                <option value="">Select department</option>
+                <option value="Operations">Operations</option>
+                <option value="Finance">Finance</option>
+                <option value="HR Department">HR Department</option>
+                <option value="IT Department">IT Department</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="empStatus">Status</label>
+              <select id="empStatus">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Terminated">Terminated</option>
+              </select>
+            </div>
           </div>
 
-          <div class="field">
-            <label for="empDepartment">Department</label>
-            <select id="empDepartment" required>
-              <option value="">Select department</option>
-              <option value="Operations">Operations</option>
-              <option value="Finance">Finance</option>
-              <option value="HR Department">HR Department</option>
-              <option value="IT Department">IT Department</option>
-            </select>
-          </div>
+          <p id="employeeFormError" class="form-error" role="alert" hidden></p>
 
-          <div class="field">
-            <label for="empStatus">Status</label>
-            <select id="empStatus">
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
+          <div class="form-actions">
+            <button type="submit" id="saveEmployeeBtn" class="btn-primary">Save</button>
+            <button type="button" id="cancelBtn" class="btn-light">Cancel</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="deleteDialog" class="modal modal-confirm" aria-labelledby="deleteDialogTitle">
+        <div class="modal-card">
+          <div class="modal-heading">
+            <div>
+              <p class="eyebrow">CONFIRM ACTION</p>
+              <h2 id="deleteDialogTitle">Delete employee?</h2>
+            </div>
+            <button type="button" class="icon-button" id="closeDeleteDialog" aria-label="Close dialog">×</button>
+          </div>
+          <p id="deleteMessage" class="modal-copy"></p>
+          <p class="modal-note">The employee will remain in the records as terminated so payroll history is preserved.</p>
+          <p id="deleteError" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="button" id="confirmDeleteBtn" class="btn-danger">Confirm delete</button>
+            <button type="button" id="cancelDeleteBtn" class="btn-light">Cancel</button>
           </div>
         </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">Save</button>
-          <button type="button" id="cancelBtn" class="btn-light">Cancel</button>
-        </div>
-      </form>
+      </dialog>
 
       <!-- Table -->
       <section class="card table-card">
@@ -114,6 +148,7 @@
               <th>Position</th>
               <th>Department</th>
               <th>Status</th>
+              <th id="actionsHeader" hidden>Actions</th>
             </tr>
           </thead>
           <tbody id="employeeTableBody"></tbody>
@@ -123,6 +158,7 @@
     </main>
   </div>
 
+  <script src="js/api.js"></script>
   <script src="js/employees.js"></script>
 </body>
 </html>
