@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payroll Management Dashboard</title>
+
+    <!-- Dashboard Design -->
+    <!-- Dashboard Theme -->
+<link rel="stylesheet" href="css/theme.css">
+
+<!-- Dashboard Design -->
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <p id="authMessage" role="status" aria-live="polite" hidden></p>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container" id="dashboardApp" hidden>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Payroll ABC</h2>
+                <p>Management System</p>
+            </div>
+
+            <nav class="navigation">
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="#">Employees</a>
+                <a href="#">Attendance</a>
+                <a href="#">Payroll</a>
+                <a href="#">Reports</a>
+                <a href="#">Settings</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="index.html" id="logoutLink">Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome to the Payroll Management System</p>
+                </div>
+            </header>
+
+            <!-- Summary Cards -->
+            <section class="summary-section">
+
+                <div class="summary-card">
+                    <h3>Total Employees</h3>
+                    <p id="totalEmployees">—</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Present Today</h3>
+                    <p id="presentToday">—</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Gross Payroll</h3>
+                    <p id="grossPayroll">₱ —</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Net Payroll</h3>
+                    <p id="netPayroll">₱ —</p>
+                </div>
+
+            </section>
+
+            <!-- Attendance Section -->
+            <section class="content-section">
+                <h2>Attendance Overview</h2>
+                <div id="attendanceOverview">
+                    <p>Attendance information will appear here.</p>
+                </div>
+            </section>
+
+            <!-- Payroll Section -->
+            <section class="content-section">
+                <h2>Recent Payroll Records</h2>
+                <div id="payrollRecords">
+                    <p>Payroll records will appear here.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>

@@ -2,6 +2,7 @@
     "use strict";
 
     const baseUrl = (window.PAYROLL_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+    const dashboardRoles = Object.freeze(["admin", "hr", "manager", "accountant"]);
 
     async function request(path, { method = "GET", body } = {}) {
         const options = {
@@ -35,7 +36,7 @@
             throw error;
         }
 
-        return result;
+        return result.data;
     }
 
     function queryString(values) {
@@ -53,13 +54,25 @@
         return request(path, { method: "POST", body });
     }
 
+    async function requireDashboardAccess() {
+        const user = await request("/whoami");
+        if (!dashboardRoles.includes(user.role)) {
+            const error = new Error("Your account does not have access to the dashboard.");
+            error.httpStatus = 403;
+            throw error;
+        }
+        return user;
+    }
+
     window.PayrollApi = Object.freeze({
         request,
 
         auth: {
+            dashboardRoles,
             login: (credentials) => post("/login", credentials),
             logout: () => request("/logout", { method: "POST" }),
             whoAmI: () => request("/whoami"),
+            requireDashboardAccess,
         },
 
         users: {

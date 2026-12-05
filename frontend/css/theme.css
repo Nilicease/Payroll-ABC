@@ -2,194 +2,72 @@
 :root {
 
     /* =====================================================
-        BRAND COLORS
-        Main identity of the Payroll System.
-        These colors establish the overall visual appearance.
+       BRAND COLORS
     ===================================================== */
 
-    /* Slate - #3E4E50
-        Purpose: Structure, authority, and professionalism.
-
-        Use for:
-        - Sidebar background
-        - Navigation elements
-        - Strong headings and icons
-        - Important visual sections
-    */
-    --brand-slate: #3e4e50;
-
-
-    /* Cream - #F4F1ED
-        Purpose: Background, comfort, and visual balance.
-
-        Use for:
-        - Main page background
-        - Dashboard background
-        - Large content sections
-        - Empty spaces
-        - Secondary panels
-    */
-    --brand-cream: #f4f1ed;
-
-
-    /* Terracotta - #E27D60
-        Purpose: Attention, interaction, and emphasis.
-
-        Use for:
-        - Primary buttons
-        - Active navigation items
-        - Selected tabs
-        - Important chart highlights
-        - Call-to-action elements
-    */
-    --brand-terracotta: #e27d60;
+    --brand-slate: #343A40;
+    --brand-cream: #F4F1EA;
+    --brand-terracotta: #E07A5F;
 
 
     /* =====================================================
-        COLOR PROPORTIONS
-        Suggested starting point: 60-30-10 design rule.
-
-        Cream      - 60% (backgrounds and surfaces)
-        Slate      - 30% (structure and navigation)
-        Terracotta - 10% (actions and highlights)
-
-        Note: These are visual guidelines, not strict rules.
+       PAGE SURFACES
     ===================================================== */
 
-
-    /* =====================================================
-        PAGE SURFACES
-        Controls the background colors of different UI areas.
-    ===================================================== */
-
-    /* Main application background.
-        Used behind dashboard content and page sections.
-    */
     --bg-page: var(--brand-cream);
-
-    /* Main content containers.
-        Used for cards, tables, forms, and modal backgrounds.
-    */
-    --bg-card: #fffefc;
-
-    /* Sidebar background.
-        Creates contrast between navigation and main content.
-    */
+    --bg-card: #FFFFFF;
     --bg-sidebar: var(--brand-slate);
 
-    /* Hover background.
-        Appears when the user moves the pointer over an element.
-        Example: Navigation links, table rows, and buttons.
-    */
-    --bg-hover: #f5ded5;
-
-    /* Selected background.
-        Indicates the currently selected or active item.
-        Example: Active sidebar navigation or selected tabs.
-    */
-    --bg-selected: #f5ded5;
+    --bg-hover: #F5DED5;
+    --bg-selected: #F5DED5;
 
 
     /* =====================================================
-        TYPOGRAPHY
-        Controls text colors throughout the application.
+       TYPOGRAPHY
     ===================================================== */
 
-    /* Primary text.
-        Used for:
-        - Page titles
-        - Section headings
-        - Important information
-        - Main body content
-    */
-    --text-primary: #293638;
-
-    /* Secondary text.
-        Used for:
-        - Descriptions
-        - Subtitles
-        - Timestamps
-        - Supporting information
-    */
+    --text-primary: #343A40;
     --text-secondary: #788080;
-
-    /* Sidebar text.
-        Light text provides contrast against the dark sidebar.
-        Used for navigation labels and sidebar descriptions.
-    */
-    --text-sidebar: #f4f1ed;
+    --text-sidebar: #F4F1EA;
 
 
     /* =====================================================
-        ACTION COLORS
-        Used for interactive elements and user actions.
+       ACTION COLORS
     ===================================================== */
 
-    /* Main action color.
-        Used for important buttons such as:
-        - Generate Payroll
-        - Add Employee
-        - Save Changes
-        - Submit
-    */
     --button-primary: var(--brand-terracotta);
-
-    /* Button hover color.
-        Slightly darker than the original button color.
-        Used when the pointer hovers over a primary button.
-    */
-    --button-primary-hover: #cf6c50;
-
-    /* Button text.
-        White provides contrast against the terracotta button.
-    */
-    --button-text: #ffffff;
+    --button-primary-hover: #C9654B;
+    --button-text: #FFFFFF;
 
 
     /* =====================================================
-        BORDERS AND DIVIDERS
-        Used to separate content without adding visual clutter.
+       BORDERS AND DIVIDERS
     ===================================================== */
 
-    /* Default border color.
-        Used for:
-        - Card borders
-        - Input outlines
-        - Table dividers
-        - Section separators
-    */
-    --border-default: #e5ded6;
+    --border-default: #E5E5E5;
 
 
     /* =====================================================
-        STATUS COLORS
-        Communicate the state of payroll and system operations.
-        Keep these consistent throughout the application.
+       CHART COLORS
     ===================================================== */
 
-    /* Success - Completed or approved operations.
-        Examples: Paid, Approved, Active, Successful.
-    */
-    --status-success: #368a65;
-
-    /* Warning - Requires attention or further action.
-        Examples: Pending, Awaiting Approval, Incomplete.
-    */
-    --status-warning: #d9a441;
-
-    /* Danger - Errors or unsuccessful operations.
-        Examples: Rejected, Failed, Invalid, Overdue.
-    */
-    --status-danger: #c85c55;
-
-    /* Information - Neutral informational messages.
-        Examples: Notices, Updates, Processing Information.
-    */
-    --status-info: #547f94;
+    --chart-dark: #4A4A4A;
+    --chart-accent: var(--brand-terracotta);
+    --chart-grid: #E5E5E5;
 
 
     /* =====================================================
-        TYPOGRAPHY SETTINGS
+       STATUS COLORS
+    ===================================================== */
+
+    --status-success: #368A65;
+    --status-warning: #D9A441;
+    --status-danger: #C85C55;
+    --status-info: #547F94;
+
+
+    /* =====================================================
+       TYPOGRAPHY SETTINGS
     ===================================================== */
 
     --font-family: 'Inter', sans-serif;
@@ -203,8 +81,7 @@
 
 
     /* =====================================================
-        SPACING
-        Use consistent spacing between elements.
+       SPACING
     ===================================================== */
 
     --space-1: 0.25rem;
@@ -217,8 +94,7 @@
 
 
     /* =====================================================
-        BORDER RADIUS
-        Controls the roundness of UI elements.
+       BORDER RADIUS
     ===================================================== */
 
     --radius-sm: 0.375rem;
@@ -228,8 +104,7 @@
 
 
     /* =====================================================
-        SHADOWS
-        Creates subtle depth between interface elements.
+       SHADOWS
     ===================================================== */
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -237,8 +112,7 @@
 
 
     /* =====================================================
-        ANIMATION AND TRANSITIONS
-        Controls how quickly UI elements change.
+       ANIMATION AND TRANSITIONS
     ===================================================== */
 
     --duration-fast: 150ms;
@@ -250,13 +124,11 @@
 
 
     /* =====================================================
-        LAYOUT DIMENSIONS
-        Keeps the application layout consistent.
+       LAYOUT DIMENSIONS
     ===================================================== */
 
     --sidebar-width: 250px;
     --topbar-height: 64px;
     --content-max-width: 1600px;
-
 
 }
