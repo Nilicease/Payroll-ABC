@@ -9,6 +9,9 @@ const netPayrollElement = document.getElementById("netPayroll");
 
 const attendanceOverviewElement = document.getElementById("attendanceOverview");
 const payrollRecordsElement = document.getElementById("payrollRecords");
+const dashboardAppElement = document.getElementById("dashboardApp");
+const authMessageElement = document.getElementById("authMessage");
+const logoutLink = document.getElementById("logoutLink");
 
 // Get today's date.
 function getTodayDate() {
@@ -30,7 +33,7 @@ function formatPeso(amount) {
 }
 
 // Load all dashboard information.
-async function loadDashboard() {
+async function loadDashboard(user) {
     try {
         // Get employees and attendance.
         const [employeeResult, attendanceResult] = await Promise.all([
@@ -58,6 +61,14 @@ async function loadDashboard() {
         presentTodayElement.textContent = presentCount;
 
         displayAttendance(todayAttendance);
+
+        if (user.role === "manager") {
+            grossPayrollElement.textContent = "Restricted";
+            netPayrollElement.textContent = "Restricted";
+            payrollRecordsElement.textContent =
+                "Payroll details are restricted for your role.";
+            return;
+        }
 
         // Get payroll periods.
         const periodResult = await PayrollApi.payroll.listPeriods();
@@ -98,6 +109,11 @@ async function loadDashboard() {
     } catch (error) {
         console.error("Dashboard loading error:", error);
 
+        if (error.httpStatus === 401) {
+            window.location.replace("index.html");
+            return;
+        }
+
         attendanceOverviewElement.textContent =
             "Unable to load attendance information.";
 
@@ -105,6 +121,35 @@ async function loadDashboard() {
             "Unable to load payroll information.";
     }
 }
+
+function showAuthMessage(message) {
+    authMessageElement.textContent = message;
+    authMessageElement.hidden = false;
+}
+
+async function initializeDashboard() {
+    try {
+        const user = await PayrollApi.auth.requireDashboardAccess();
+        dashboardAppElement.hidden = false;
+        await loadDashboard(user);
+    } catch (error) {
+        if (error.httpStatus === 401) {
+            window.location.replace("index.html");
+            return;
+        }
+        showAuthMessage(error.message);
+    }
+}
+
+logoutLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+    try {
+        await PayrollApi.auth.logout();
+        window.location.replace("index.html");
+    } catch (error) {
+        showAuthMessage(`Unable to sign out: ${error.message}`);
+    }
+});
 
 // Display attendance records.
 function displayAttendance(records) {
@@ -152,5 +197,4 @@ function displayPayroll(records) {
     });
 }
 
-// Start dashboard.
-loadDashboard();
+initializeDashboard();

@@ -24,6 +24,10 @@ body {
     min-height: 100vh;
 }
 
+#dashboardApp[hidden] {
+    display: none;
+}
+
 /* ==============================
    SIDEBAR
 ============================== */

@@ -17,8 +17,10 @@
 
 <body>
 
+    <p id="authMessage" role="status" aria-live="polite" hidden></p>
+
     <!-- Main Dashboard Container -->
-    <div class="dashboard-container">
+    <div class="dashboard-container" id="dashboardApp" hidden>
 
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -37,7 +39,7 @@
             </nav>
 
             <div class="sidebar-bottom">
-                <a href="index.html">Logout</a>
+                <a href="index.html" id="logoutLink">Logout</a>
             </div>
         </aside>
 
