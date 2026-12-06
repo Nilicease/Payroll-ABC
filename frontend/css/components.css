@@ -405,6 +405,57 @@ textarea::placeholder {
     overflow-x: auto;
 }
 
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+}
+
+.pagination-summary {
+    margin: 0;
+}
+
+.pagination-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+}
+
+.pagination-button {
+    min-width: 2.25rem;
+    justify-content: center;
+}
+
+.pagination-ellipsis {
+    padding: 0 var(--space-1);
+    color: var(--text-secondary);
+}
+
+@media (max-width: 560px) {
+    .pagination-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pagination-navigation {
+        justify-content: flex-start;
+    }
+}
+
+@media print {
+    .pagination-controls {
+        display: none !important;
+    }
+}
+
 .data-table {
     width: 100%;
     border-collapse: collapse;

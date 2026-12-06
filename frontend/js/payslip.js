@@ -106,6 +106,7 @@
             emptyState.textContent =
                 "No payslips are saved for this period yet. Process payroll first, then try again.";
             bulkResultSection.append(emptyState);
+            PayrollPagination.refreshItems(bulkResultSection, ".bulk-payslip-page", { reset: true });
             resultSection.hidden = true;
             bulkResultSection.hidden = false;
             loadingSection.hidden = true;
@@ -125,6 +126,7 @@
             page.append(documentCopy);
             bulkResultSection.append(page);
         });
+        PayrollPagination.refreshItems(bulkResultSection, ".bulk-payslip-page", { reset: true });
         resultSection.hidden = true;
         bulkResultSection.hidden = false;
         loadingSection.hidden = true;
