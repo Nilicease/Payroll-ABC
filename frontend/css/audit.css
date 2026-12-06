@@ -1,0 +1,49 @@
+.audit-card {
+    padding: var(--space-4);
+}
+
+.audit-toolbar {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(130px, 1fr)) auto;
+    align-items: end;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.audit-toolbar .field {
+    min-width: 0;
+}
+
+.audit-toolbar .btn-secondary {
+    white-space: nowrap;
+}
+
+.audit-card td:last-child {
+    min-width: 260px;
+    white-space: normal;
+}
+
+@media (max-width: 1000px) {
+    .audit-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .audit-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .audit-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .audit-search {
+        grid-column: auto;
+    }
+
+    .audit-toolbar .btn-secondary {
+        width: 100%;
+    }
+}
+

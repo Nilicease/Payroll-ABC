@@ -10,7 +10,8 @@ CREATE TABLE holidays (
             'double_regular',
             'double_special_non_working'
         )),
-    multiplier REAL NOT NULL CHECK (multiplier >= 0),
+    multiplier_basis_points INTEGER NOT NULL
+        CHECK (multiplier_basis_points >= 0 AND multiplier_basis_points <= 100000),
     active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,

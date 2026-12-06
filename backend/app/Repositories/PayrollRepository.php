@@ -35,12 +35,14 @@ final class PayrollRepository
     public function attendanceForEmployee(int $employeeId, string $startDate, string $endDate): array
     {
         $stmt = $this->pdo->prepare("
-            SELECT attendance_date, started_at, ended_at, break_started_at, break_ended_at,
-                   unpaid_break_minutes, is_rest_day,
-                   worked_hours, overtime_hours
-            FROM attendance_records
-            WHERE employee_id = ? AND attendance_date BETWEEN date(?, '-1 day') AND ?
-            ORDER BY started_at, id
+            SELECT ar.attendance_date, ar.started_at, ar.ended_at, ar.break_started_at,
+                   ar.break_ended_at, ar.unpaid_break_minutes, ar.is_rest_day,
+                   ar.status, ar.worked_hours, ar.overtime_hours,
+                   at.pays_when_unworked AS work_type_pays_when_unworked
+            FROM attendance_records ar
+            LEFT JOIN attendance_types at ON at.id = ar.attendance_type_id
+            WHERE ar.employee_id = ? AND ar.attendance_date BETWEEN date(?, '-1 day') AND ?
+            ORDER BY ar.started_at, ar.id
         ");
         $stmt->execute([$employeeId, $startDate, $endDate]);
         return $stmt->fetchAll();
@@ -49,23 +51,35 @@ final class PayrollRepository
     public function activeDeductionSchedules(): array
     {
         return $this->pdo->query("
-            SELECT code, name, amount_php
+            SELECT code, name, rate_basis_points, monthly_cap_php
             FROM deductions
             WHERE active = 1
             ORDER BY id
         ")->fetchAll();
     }
 
+    public function taxBrackets(): array
+    {
+        return $this->pdo->query("
+            SELECT upper_bound_php, marginal_rate_basis_points
+            FROM payroll_tax_brackets
+            ORDER BY sort_order
+        ")->fetchAll();
+    }
+
     public function holidays(string $startDate, string $endDate): array
     {
         $stmt = $this->pdo->prepare("
-            SELECT holiday_date, holiday_type, multiplier
+            SELECT holiday_date, holiday_type, multiplier_basis_points
             FROM holidays
             WHERE active = 1 AND holiday_date BETWEEN ? AND ?
             ORDER BY holiday_date
         ");
         $stmt->execute([$startDate, $endDate]);
-        return $stmt->fetchAll();
+        return array_map(static function (array $holiday): array {
+            $holiday['multiplier'] = (int) $holiday['multiplier_basis_points'] / 10000;
+            return $holiday;
+        }, $stmt->fetchAll());
     }
 
     public function payrollSettings(): array
@@ -73,6 +87,15 @@ final class PayrollRepository
         $settings = [];
         foreach ($this->pdo->query("SELECT setting_key, setting_value FROM payroll_settings") as $row) {
             $settings[$row['setting_key']] = (float) $row['setting_value'];
+        }
+        foreach ($this->pdo->query("
+            SELECT setting_key, basis_points
+            FROM payroll_percentage_settings
+        ") as $row) {
+            $key = $row['setting_key'] === 'overtime_multiplier'
+                ? 'overtime_multiplier'
+                : 'night_shift_differential_rate';
+            $settings[$key] = (int) $row['basis_points'] / 10000;
         }
         return $settings;
     }
@@ -143,6 +166,17 @@ final class PayrollRepository
         $this->pdo->commit();
     }
 
+    public function markProcessed(int $periodId): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE payroll_periods
+            SET processed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND status IN ('Pending', 'Processed')
+        ");
+        $stmt->execute([$periodId]);
+        return $stmt->rowCount() > 0;
+    }
+
     public function rollBack(): void
     {
         if ($this->pdo->inTransaction()) {
@@ -160,6 +194,31 @@ final class PayrollRepository
             ORDER BY e.employee_number
         ");
         $stmt->execute([$periodId]);
-        return $stmt->fetchAll();
+        $records = $stmt->fetchAll();
+        if ($records === []) {
+            return [];
+        }
+        $recordIds = array_column($records, 'id');
+        $placeholders = implode(',', array_fill(0, count($recordIds), '?'));
+        $deductions = $this->pdo->prepare("
+            SELECT payroll_record_id, code, name, amount_php
+            FROM payroll_deductions
+            WHERE payroll_record_id IN ({$placeholders})
+            ORDER BY id
+        ");
+        $deductions->execute($recordIds);
+        $byRecord = [];
+        foreach ($deductions->fetchAll() as $deduction) {
+            $byRecord[$deduction['payroll_record_id']][] = [
+                'code' => $deduction['code'],
+                'name' => $deduction['name'],
+                'amount_php' => $deduction['amount_php'],
+            ];
+        }
+        foreach ($records as &$record) {
+            $record['deductions'] = $byRecord[$record['id']] ?? [];
+        }
+        unset($record);
+        return $records;
     }
 }

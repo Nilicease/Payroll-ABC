@@ -1,0 +1,6 @@
+{
+    "liveServer.settings.ignoreFiles": [
+        "**/backend/database/payroll.sqlite*"
+    ],
+    "liveServer.settings.port": 5501
+}

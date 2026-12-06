@@ -49,6 +49,32 @@ final class ReportRepository
         return $stmt->fetchAll();
     }
 
+    public function attendanceDetails(?string $start, ?string $end): array
+    {
+        $sql = "
+            SELECT ar.attendance_date, e.employee_number, e.first_name, e.middle_name,
+                   e.last_name, COALESCE(d.department_name, 'Unassigned') AS department_name,
+                   COALESCE(p.position_name, 'Unassigned') AS position_name,
+                   COALESCE(at.name, 'Unassigned') AS attendance_type_name,
+                   ar.status, ar.time_in, ar.time_out, ar.unpaid_break_minutes,
+                   ar.worked_hours, ar.overtime_hours, ar.tardiness_minutes
+            FROM attendance_records ar
+            JOIN employees e ON e.id = ar.employee_id
+            LEFT JOIN departments d ON d.id = e.department_id
+            LEFT JOIN positions p ON p.id = e.position_id
+            LEFT JOIN attendance_types at ON at.id = ar.attendance_type_id
+        ";
+        $params = [];
+        if ($start !== null && $end !== null) {
+            $sql .= " WHERE ar.attendance_date BETWEEN ? AND ?";
+            $params = [$start, $end];
+        }
+        $sql .= " ORDER BY ar.attendance_date DESC, e.employee_number";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
     public function departmentCost(int $periodId): array
     {
         $stmt = $this->pdo->prepare("

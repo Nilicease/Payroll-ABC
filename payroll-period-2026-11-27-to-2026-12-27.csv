@@ -1,0 +1,6 @@
+﻿"Employee number","First name","Last name","Payroll period","Period start","Period end","Status","Basic pay (PHP)","Overtime pay (PHP)","Allowance (PHP)","Holiday premium (PHP)","Night shift differential (PHP)","Rest day premium (PHP)","Gross pay (PHP)","Total deductions (PHP)","Net pay (PHP)","SSS - Social Security System","PHILHEALTH - PhilHealth","PAGIBIG - Pag-IBIG","TAX - Withholding tax"
+"EMP-002","Quislyn Angela","Salazar","nigga","2026-11-27","2026-12-27","Released","0","0","0","0","0","0","0","0","0","0","0","0","0"
+"EMP-003","Kurt","Leocario","nigga","2026-11-27","2026-12-27","Released","500000","13849.43","100","6818.18","0","0","520767.61","149746.95","371020.66","1750","2500","10000","135496.95"
+"EMP-005","liene","Salazar","nigga","2026-11-27","2026-12-27","Released","50000","0","100","0","0","0","50100","8428.33","41671.67","1750","1250","1000","4428.33"
+"EMP-006","Lawrence Jhon","Nunez","nigga","2026-11-27","2026-12-27","Released","1750","0","0","0","0","0","1750","3730","0","1750","1100","880","0"
+"EMP-009","Matt","Miole","nigga","2026-11-27","2026-12-27","Released","36000","0","0","0","0","0","36000","5139.5","30860.5","1750","900","720","1769.5"

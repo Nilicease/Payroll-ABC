@@ -44,4 +44,24 @@ final class AuthService
         }
         $this->session->logout();
     }
+
+    public function changePassword(int $userId, string $currentPassword, string $newPassword): bool
+    {
+        $user = $this->users->findById($userId);
+        if (
+            $user === null
+            || $user['status'] !== 'active'
+            || !password_verify($currentPassword, $user['password'])
+        ) {
+            return false;
+        }
+
+        if (!$this->users->updatePasswordHash($userId, password_hash($newPassword, PASSWORD_DEFAULT))) {
+            return false;
+        }
+
+        $this->session->refreshSessionId();
+        $this->audit->record($userId, 'change-password', 'user', $userId);
+        return true;
+    }
 }

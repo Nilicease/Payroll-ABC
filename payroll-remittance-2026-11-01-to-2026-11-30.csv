@@ -1,0 +1,5 @@
+﻿"Payroll period","Period start","Period end","Payroll period ID","Deduction code","Deduction","Amount (PHP)"
+"November 16","2026-11-01","2026-11-30","1","PAGIBIG","Pag-IBIG","300"
+"November 16","2026-11-01","2026-11-30","1","PHILHEALTH","PhilHealth","375"
+"November 16","2026-11-01","2026-11-30","1","SSS","SSS","750"
+"November 16","2026-11-01","2026-11-30","1","TAX","Withholding tax","69162.5"

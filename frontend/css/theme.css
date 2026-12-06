@@ -8,6 +8,8 @@
     --brand-slate: #343A40;
     --brand-cream: #F4F1EA;
     --brand-terracotta: #E07A5F;
+    --brand-terracotta-light: #F0AD97;
+    --text-accent: #A94731;
 
 
     /* =====================================================
@@ -20,6 +22,7 @@
 
     --bg-hover: #F5DED5;
     --bg-selected: #F5DED5;
+    --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
 
 
     /* =====================================================
@@ -27,16 +30,21 @@
     ===================================================== */
 
     --text-primary: #343A40;
-    --text-secondary: #788080;
+    --text-secondary: #626C6E;
     --text-sidebar: #F4F1EA;
+    --text-warning: #73510B;
+    --text-success: #276847;
+    --text-danger: #9C3732;
 
 
     /* =====================================================
        ACTION COLORS
     ===================================================== */
 
-    --button-primary: var(--brand-terracotta);
-    --button-primary-hover: #C9654B;
+    --button-primary: #B9573F;
+    --button-primary-hover: #A94731;
+    --button-danger: #AA3F39;
+    --button-danger-hover: #91332E;
     --button-text: #FFFFFF;
 
 
@@ -45,6 +53,7 @@
     ===================================================== */
 
     --border-default: #E5E5E5;
+    --border-sidebar: rgba(255, 255, 255, 0.18);
 
 
     /* =====================================================
@@ -52,8 +61,9 @@
     ===================================================== */
 
     --chart-dark: #4A4A4A;
-    --chart-accent: var(--brand-terracotta);
+    --chart-accent: var(--button-primary);
     --chart-grid: #E5E5E5;
+    --overlay-backdrop: rgba(25, 34, 36, 0.56);
 
 
     /* =====================================================

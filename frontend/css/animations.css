@@ -1,0 +1,122 @@
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-icon,
+.card,
+.data-table tbody tr,
+.modal[open],
+.modal[open]::backdrop {
+    transition-timing-function: var(--ease-smooth);
+}
+
+.primary-nav a:hover,
+.sidebar-footer a:hover {
+    background: var(--bg-sidebar-hover);
+}
+
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-icon {
+    transition:
+        background-color var(--duration-fast) var(--ease-default),
+        border-color var(--duration-fast) var(--ease-default),
+        color var(--duration-fast) var(--ease-default),
+        box-shadow var(--duration-fast) var(--ease-default),
+        transform var(--duration-fast) var(--ease-default);
+}
+
+.btn:hover:not(:disabled),
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled),
+.btn-icon:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn:hover:not(:disabled) {
+    background: var(--button-primary-hover);
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-icon:hover:not(:disabled) {
+    background: var(--bg-hover);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--button-danger-hover);
+}
+
+.card {
+    transition:
+        box-shadow var(--duration-normal) var(--ease-smooth),
+        transform var(--duration-normal) var(--ease-smooth);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.main-content {
+    animation: page-enter var(--duration-slow) var(--ease-smooth) both;
+}
+
+.data-table tbody tr {
+    animation: row-enter var(--duration-normal) var(--ease-smooth) both;
+    animation-delay: var(--row-delay, 0ms);
+}
+
+.modal[open] {
+    animation: modal-enter var(--duration-normal) var(--ease-smooth) both;
+}
+
+.modal[open]::backdrop {
+    animation: backdrop-enter var(--duration-normal) var(--ease-smooth) both;
+}
+
+.toast {
+    animation: toast-enter var(--duration-normal) var(--ease-smooth) both;
+}
+
+@keyframes page-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes row-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modal-enter {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes toast-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skeleton-shimmer {
+    to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

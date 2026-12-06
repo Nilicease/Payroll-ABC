@@ -1,0 +1,99 @@
+@media (max-width: 1000px) {
+    .sidebar {
+        width: 220px;
+        flex-basis: 220px;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .app-shell {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        flex-basis: auto;
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .brand {
+        margin-bottom: var(--space-3);
+    }
+
+    .primary-nav {
+        flex: 0 0 auto;
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: var(--space-2);
+    }
+
+    .primary-nav a {
+        flex: 0 0 auto;
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .sidebar-user,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: var(--space-4);
+    }
+
+    .toolbar-input,
+    .toolbar-select {
+        max-width: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .page-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .page-heading > .btn,
+    .page-heading > .btn-primary {
+        width: 100%;
+    }
+
+    .summary-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .toolbar-input,
+    .toolbar-select {
+        width: 100%;
+    }
+
+    .form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .form-actions > button {
+        width: 100%;
+    }
+
+    .modal {
+        width: calc(100% - 1rem);
+    }
+
+    .modal-card {
+        padding: var(--space-4);
+    }
+}

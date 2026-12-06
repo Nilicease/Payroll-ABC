@@ -9,6 +9,7 @@ use Payroll\Http\AccessControl;
 use Payroll\Http\ApiResponse;
 use Payroll\Repositories\AuditRepository;
 use Payroll\Repositories\PayrollPeriodRepository;
+use Payroll\Repositories\UserRepository;
 
 /**
  * Manages payroll-period creation and controlled approval/release transitions.
@@ -18,15 +19,16 @@ final class PayrollPeriodController
     public function __construct(
         private PayrollPeriodRepository $periods,
         private AccessControl $access,
-        private AuditRepository $audit
+        private AuditRepository $audit,
+        private UserRepository $users
     ) {
     }
 
     public function create(array $input): string
     {
-        $actor = $this->access->userFor(['admin', 'hr']);
+        $actor = $this->access->userFor(['admin', 'accountant']);
         if ($actor === null) {
-            return $this->access->errorFor(['admin', 'hr'], 'Admin or HR access required.');
+            return $this->access->errorFor(['admin', 'accountant'], 'Administrator or accountant access required.');
         }
 
         $name = trim((string) ($input['name'] ?? ''));
@@ -56,21 +58,77 @@ final class PayrollPeriodController
 
     public function list(): string
     {
-        if ($this->access->userFor(['admin', 'hr', 'manager', 'accountant']) === null) {
-            return $this->access->errorFor(['admin', 'hr', 'manager', 'accountant'], 'Payroll staff access required.');
+        $user = $this->access->userFor(['admin', 'hr', 'manager', 'accountant', 'employee']);
+        if ($user === null) {
+            return $this->access->errorFor(
+                ['admin', 'hr', 'manager', 'accountant', 'employee'],
+                'Payroll staff access required.'
+            );
         }
-        return ApiResponse::json('success', 'Payroll periods retrieved.', ['periods' => $this->periods->list()]);
+        if ($user['role'] === 'employee') {
+            $employeeId = $this->users->employeeId($user['id']);
+            if ($employeeId === null) {
+                return ApiResponse::json('not-permitted', 'No employee record is linked to this account.');
+            }
+            return ApiResponse::json('success', 'Payroll periods retrieved.', [
+                'periods' => $this->periods->listForEmployee($employeeId),
+            ]);
+        }
+        return ApiResponse::json('success', 'Payroll periods retrieved.', [
+            'periods' => $this->periods->list(),
+        ]);
+    }
+
+    public function delete(array $input): string
+    {
+        $actor = $this->access->userFor(['admin', 'accountant']);
+        if ($actor === null) {
+            return $this->access->errorFor(['admin', 'accountant'], 'Administrator or accountant access required.');
+        }
+        $periodId = filter_var($input['period_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($periodId === false || $periodId < 1) {
+            return ApiResponse::json('error', 'Choose a payroll period to delete.');
+        }
+
+        try {
+            $period = $this->periods->delete($periodId, true);
+        } catch (\Throwable $exception) {
+            error_log('Payroll period deletion failed: ' . $exception->getMessage());
+            return ApiResponse::json('internal-error', 'The payroll period could not be deleted.');
+        }
+        if ($period === null) {
+            return ApiResponse::json('not-found', 'Payroll period not found.');
+        }
+        if ($period['deletion_blocked']) {
+            return ApiResponse::json(
+                'error',
+                'This payroll period cannot be deleted in its current state.'
+            );
+        }
+
+        $this->audit->record($actor['id'], 'delete', 'payroll_period', $periodId, [
+            'name' => $period['name'],
+            'status' => $period['status'],
+            'payroll_records_removed' => $period['record_count'],
+        ]);
+        return ApiResponse::json('success', 'Payroll period deleted.', [
+            'period_id' => $periodId,
+            'payroll_records_removed' => $period['record_count'],
+        ]);
     }
 
     public function approve(array $input): string
     {
-        $actor = $this->access->userFor(['admin', 'hr']);
+        $actor = $this->access->userFor(['admin', 'accountant']);
         if ($actor === null) {
-            return $this->access->errorFor(['admin', 'hr'], 'Admin or HR access required.');
+            return $this->access->errorFor(['admin', 'accountant'], 'Administrator or accountant access required.');
         }
         $periodId = (int) ($input['period_id'] ?? 0);
-        if ($periodId < 1 || !$this->periods->transition($periodId, 'Pending', 'Approved')) {
-            return ApiResponse::json('not-found', 'Pending payroll period not found.');
+        if ($periodId < 1) {
+            return ApiResponse::json('error', 'Choose a payroll period to approve.');
+        }
+        if (!$this->periods->transition($periodId, 'Pending', 'Approved')) {
+            return ApiResponse::json('error', 'Only processed, pending payroll periods can be approved.');
         }
         $this->periods->updateRecordStatuses($periodId, 'Approved');
         $this->audit->record($actor['id'], 'approve', 'payroll_period', $periodId);
@@ -79,9 +137,9 @@ final class PayrollPeriodController
 
     public function release(array $input): string
     {
-        $actor = $this->access->userFor(['admin', 'hr']);
+        $actor = $this->access->userFor(['admin', 'accountant']);
         if ($actor === null) {
-            return $this->access->errorFor(['admin', 'hr'], 'Admin or HR access required.');
+            return $this->access->errorFor(['admin', 'accountant'], 'Administrator or accountant access required.');
         }
         $periodId = (int) ($input['period_id'] ?? 0);
         if ($periodId < 1) {

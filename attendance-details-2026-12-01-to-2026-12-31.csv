@@ -1,0 +1,7 @@
+﻿"Attendance date","Employee number","First name","Middle name","Last name","Department","Position","Work type","Status","Time in","Time out","Unpaid break (minutes)","Worked hours","Overtime hours","Late (minutes)"
+"2026-12-11","EMP-005","liene","kurt","Salazar","Unassigned","Unassigned","Holiday","Absent","","","60","0","0","0"
+"2026-12-06","EMP-003","Kurt","Tapulao","Leocario","Unassigned","Unassigned","Holiday","Absent","","","60","0","0","0"
+"2026-12-06","EMP-006","Lawrence Jhon","Micaller","Nunez","IT","CTO","Regular workday","Present","08:00","16:00","60","7","0","0"
+"2026-12-06","EMP-009","Matt","","Miole","IT","Junior Full-Stack Developer","Maternity Leave","Absent","","","60","0","0","0"
+"2026-12-05","EMP-002","Quislyn Angela","Moreland","Salazar","Unassigned","Unassigned","Rest day","Absent","","","60","0","0","0"
+"2026-12-05","EMP-003","Kurt","Tapulao","Leocario","Unassigned","Unassigned","Holiday","Absent","","","60","0","0","0"

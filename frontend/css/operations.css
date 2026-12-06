@@ -1,0 +1,158 @@
+.tabs {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border-default);
+}
+
+.tab {
+    display: inline-flex;
+    min-height: 46px;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tab.is-active {
+    border-bottom-color: var(--button-primary);
+    color: var(--text-primary);
+}
+
+.tab-panel {
+    display: grid;
+    gap: var(--space-5);
+    animation: page-enter var(--duration-normal) var(--ease-smooth);
+}
+
+.tab-panel[hidden] {
+    display: none;
+}
+
+.operation-card {
+    padding: clamp(var(--space-4), 2vw, var(--space-6));
+}
+
+.section-title {
+    align-items: flex-start;
+    margin-bottom: var(--space-5);
+}
+
+.section-title > .icon {
+    margin-top: 3px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.inline-form {
+    display: flex;
+    align-items: end;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.inline-form .field {
+    min-width: 180px;
+    flex: 1;
+}
+
+.inline-form .btn-primary,
+.inline-form .btn-secondary {
+    flex: 0 0 auto;
+}
+
+.table-actions {
+    flex-wrap: wrap;
+}
+
+.table-link {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-height: 40px;
+    align-items: center;
+    color: var(--text-accent);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.payroll-detail-list {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-4) 0;
+}
+
+.payroll-detail-list dt {
+    color: var(--text-secondary);
+}
+
+.payroll-detail-list dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.payroll-detail-list dd:last-child {
+    color: var(--text-accent);
+}
+
+.report-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
+.report-columns h3 {
+    margin: 0;
+    font-size: var(--font-base);
+}
+
+.report-subheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.form-error:not([hidden]) {
+    margin: var(--space-3) 0;
+}
+
+.form-help {
+    margin: 0 0 var(--space-4);
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+    line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+    .inline-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .inline-form .field {
+        min-width: 0;
+    }
+
+    .report-columns {
+        grid-template-columns: 1fr;
+    }
+}

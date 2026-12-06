@@ -307,8 +307,8 @@ Inside each module: **commands** (typed input), **use cases** (the work), **rule
 1. When a pay period is finalized, its records become part of the archive.
 2. The user filters by date range, cutoff, department, status, or employee.
 3. Report use cases use **read-only** contracts to build the payroll register, attendance and overtime summary, government contribution summaries (SSS, PhilHealth, Pag-IBIG), and department cost breakdown.
-4. The formatter prints them as console tables or JSON.
-5. Access is restricted: HR Admins and Accountants see salary reports, and employees see only their own payslips.
+4. The frontend displays summaries and detailed rows and can export payroll results as Excel-compatible CSV.
+5. Access is restricted by role: Admin and Accountant can access payroll reports; HR is limited to attendance reports, and employees see only their own payslips.
 
 **Analogy:** An archive room with an index card system. Everything ever filed can be found by date, department, or name.
 
@@ -334,12 +334,24 @@ Names show the shape only. Final names are set in Sprint 1. Each command can ret
 | Module | Commands | Purpose | Access |
 |---|---|---|---|
 | Auth | login, logout, whoami | Start session, end session, show current user | Everyone |
+| Dashboard | view | View the dashboard | Admin only |
 | Users | list, add, edit, set-status | Manage accounts and roles | Admin |
-| Employees | list/search, add, view, edit, set-status | Manage employee records | Admin, HR |
-| Attendance | record, correct, list | Enter and view time in/out | Admin, HR |
-| Payroll | create-period, list-periods, process, review, approve, release | Run and control payroll | Admin, HR |
-| Payslips | show | View a payslip for an employee and period | Admin, HR, Employee (own only) |
-| Reports | payroll-register, attendance, remittance, department-cost | Summaries by period | Admin, HR, Accountant |
+| Employees | list/search, view | View employee records | Admin, HR, Manager, Accountant |
+| Employees | add, edit, set-status | Manage employee records; HR cannot change an existing employee email | Admin, HR |
+| Attendance | record, correct | Enter and correct time in/out | Admin, HR |
+| Attendance | list | View attendance records | Admin, HR, Manager |
+| Departments and positions | list | View organization structure | Admin, HR, Manager |
+| Departments and positions | add, edit, delete | Manage organization structure | Admin, HR |
+| Payroll rules | view, edit | Configure payroll rules | Admin, Accountant |
+| Payroll | create-period, process, review, approve, release, reprocess, delete | Run and control payroll | Admin, Accountant; not HR |
+| Payroll | list-periods | List periods and lifecycle statuses | Staff roles; Employee sees only periods with their own saved payslip |
+| Payslips | show, export | View a saved payslip | Admin, Accountant; Employee (own only) |
+| Reports | payroll-register, remittance, department-cost | Payroll and statutory reports | Admin, Accountant; not HR |
+| Reports | attendance | Attendance summaries and details | Admin, HR, Manager, Accountant |
+| Holidays | list, edit, delete | View and maintain existing holidays | Admin, HR, Accountant |
+| Holidays | add | Create a holiday | Admin, Accountant; not HR |
+| Profile | change-password | Change the signed-in user's password | All roles |
+| Profile | edit-account-details, email, manage-users | Manage account details and email | Admin only |
 | Audit | list | Review activity | Admin |
 
 **Standard result statuses**
@@ -602,8 +614,10 @@ Omit bodies on GET endpoints. For each POST below, send the shown object as the 
 
 | Method and endpoint | JSON body / query | Expected use |
 |---|---|---|
-| `GET /users` | No body | List accounts. |
-| `POST /users` | `{"email":"employee@example.test","password":"ChangeMe123!","role":"employee"}` | Create account. Roles: `admin`, `hr`, `manager`, `employee`, `accountant`; password must contain at least 8 characters. |
+| `GET /users` | No body | List accounts, including employee foreign-key links. |
+| `GET /users/unlinked-employees` | No body | List employee records available for linking to an existing employee login. |
+| `POST /users` | `{"employee_number":"EMP-021","password":"ChangeMe123!","role":"employee"}` | Create an employee login using its required EMP number; the API stores the matching `employees.id` in `users.employee_id`. Other roles use `email` instead. Password must be 12–72 characters. |
+| `POST /users/link-employee` | `{"user_id":12,"employee_number":"EMP-021"}` | Link an existing employee login to an unlinked employee record. Admin only. |
 | `POST /users/status` | `{"user_id":12,"status":"inactive"}` | Activate or deactivate an account; status is `active` or `inactive`. |
 
 #### Employees
@@ -636,7 +650,7 @@ Employee create example (only the first four fields are required by the API; rem
 }
 ```
 
-`pay_type` is `hourly`, `daily`, or `monthly`. `base_rate` and `allowance` must be numeric and non-negative. Current create endpoint does not expose employee edit; do not build an edit form against this API until an update route is added.
+`pay_type` is `hourly`, `daily`, or `monthly`. `base_rate` and `allowance` must be numeric and non-negative. `POST /employees/update` updates an employee; Admin and HR may use it, but only Admin may change an existing employee's email.
 
 #### Attendance
 
@@ -665,12 +679,14 @@ When an unpaid break has a known interval, send both `unpaid_break_start` and `u
 
 | Method and endpoint | JSON body / query | Expected use |
 |---|---|---|
-| `POST /payroll/periods` | `{"name":"December 2026 weekly 4","period_type":"weekly","start_date":"2026-12-21","end_date":"2026-12-27"}` | Create a period. `period_type`: `weekly`, `semimonthly`, or `monthly`. Admin or HR. |
-| `GET /payroll/periods` | No body | List periods and their lifecycle statuses. |
-| `POST /payroll/process` | `{"period_id":8}` | Calculate and save payroll for active employees. Admin or HR. A released period cannot be reprocessed. |
-| `GET /payroll/register?period_id=8` | Required numeric `period_id`; no body | Read the saved payroll register. Admin, HR, or accountant. |
-| `POST /payroll/approve` | `{"period_id":8}` | Transition a pending period to approved. Admin or HR. |
-| `POST /payroll/release` | `{"period_id":8}` | Transition an approved period to released and lock it from reprocessing. Admin or HR. |
+| `POST /payroll/periods` | `{"name":"December 2026 weekly 4","period_type":"weekly","start_date":"2026-12-21","end_date":"2026-12-27"}` | Create a period. `period_type`: `weekly`, `semimonthly`, or `monthly`. Admin or Accountant. |
+| `GET /payroll/periods` | No body | List periods and lifecycle statuses for staff; employees receive only periods with their own saved payslip. |
+| `POST /payroll/periods/delete` | `{"period_id":8}` | Delete an eligible period. Admin or Accountant. |
+| `POST /payroll/process` | `{"period_id":8}` | Calculate and save payroll for active employees. Admin or Accountant. A released period cannot be reprocessed. |
+| `POST /payroll/reprocess` | `{"period_id":8}` | Recalculate a processed period. Admin or Accountant; released periods remain locked. |
+| `GET /payroll/register?period_id=8` | Required numeric `period_id`; no body | Read the saved payroll register. Admin or Accountant. |
+| `POST /payroll/approve` | `{"period_id":8}` | Transition a pending period to approved. Admin or Accountant. |
+| `POST /payroll/release` | `{"period_id":8}` | Transition an approved period to released and lock it from reprocessing. Admin or Accountant. |
 
 Expected workflow order is create period → process → review register → approve → release. The API enforces the approve/release transitions; reflect the current status in the UI and show server errors when a transition is not allowed.
 
@@ -678,15 +694,15 @@ Expected workflow order is create period → process → review register → app
 
 | Method and endpoint | JSON body / query | Expected use |
 |---|---|---|
-| `GET /payslip?employee_id=21&period_id=8` | Both numeric query parameters required; no body | Read a saved payslip. Employees may request only their own `employee_id`; admin and HR may request any employee. |
+| `GET /payslip?period_id=8` | Required numeric `period_id`; `employee_id` is optional | Read a saved payslip. Employees omit `employee_id` and receive their own record; if supplied, it must match their linked employee. Admin and Accountant may request a specific employee. |
 
 #### Reports and audit
 
 | Method and endpoint | JSON body / query | Expected use |
 |---|---|---|
-| `GET /reports/remittance?period_id=8` | Required numeric `period_id`; no body | Statutory deduction totals for a period. Admin, HR, or accountant. |
-| `GET /reports/attendance?start_date=2026-12-01&end_date=2026-12-31` | Supply both date query parameters or omit both; no body | Attendance summary. Admin, HR, manager, or accountant. Omit both dates to request all dates. |
-| `GET /reports/department-cost?period_id=8` | Required numeric `period_id`; no body | Gross/net cost grouped by department. Admin, HR, or accountant. |
+| `GET /reports/remittance?period_id=8` | Required numeric `period_id`; no body | Statutory deduction totals for a period. Admin or Accountant. |
+| `GET /reports/attendance?start_date=2026-12-01&end_date=2026-12-31` | Supply both date query parameters or omit both; no body | Attendance summary and matching employee-level detail rows. Admin, HR, Manager, or Accountant. Omit both dates to request all dates. |
+| `GET /reports/department-cost?period_id=8` | Required numeric `period_id`; no body | Gross/net cost grouped by department. Admin or Accountant. |
 | `GET /audit` | No body | Latest audit entries. Admin only. |
 
 #### Holiday calendar
@@ -694,7 +710,7 @@ Expected workflow order is create period → process → review register → app
 | Method and endpoint | JSON body / query | Expected use |
 |---|---|---|
 | `GET /holidays` | No body | List configured holidays. Admin, HR, or accountant. |
-| `POST /holidays` | See example below | Add a holiday. Admin only; a date can be configured once. |
+| `POST /holidays` | See example below | Add a holiday. Admin or Accountant; a date can be configured once. |
 
 ```json
 {
@@ -713,8 +729,8 @@ Allowed `holiday_type` values and default multipliers: `regular` (2.0), `special
 2. **Maintain an employee:** load `GET /employees`, optionally with `search`; submit `POST /employees`; use the returned `data.id` where available. To deactivate, submit `POST /employees/status`.
 3. **Record attendance:** choose an employee, submit `POST /attendance`, then refresh `GET /attendance?employee_id=...`. For overnight work, send actual shift times, scheduled start, and the exact unpaid break interval if known.
 4. **Process payroll:** load/create a period, submit `POST /payroll/process`, fetch `/payroll/register?period_id=...`, let authorized staff review the saved amounts, and submit approve then release as separate actions.
-5. **View a payslip or report:** use query parameters for the selected employee/period or report filters. Employees must use their own employee ID; the server remains the final authorization check.
-6. **Manage holidays:** list the calendar, then create each annual holiday via `POST /holidays` before processing the affected payroll period.
+5. **View a payslip or report:** use the period picker and report filters. Employees select from periods containing their own saved payslips; the server remains the final authorization check.
+6. **Manage holidays:** Admin and Accountant can create annual holidays via `POST /holidays`; Admin, HR, and Accountant can update or delete existing holidays before processing the affected payroll period.
 7. **Sign out:** submit `POST /logout`, then clear frontend-only state and navigate to sign-in.
 
 ### 15.4 Integration milestones and acceptance checks

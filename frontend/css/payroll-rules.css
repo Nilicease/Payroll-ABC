@@ -1,0 +1,60 @@
+.rules-card {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    padding: clamp(var(--space-4), 2vw, var(--space-6));
+}
+
+.rules-card .section-title {
+    margin-bottom: 0;
+}
+
+.rules-rate-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rules-note {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+}
+
+.rules-save-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: var(--space-4) 0 var(--space-6);
+}
+
+.rules-link {
+    justify-self: start;
+}
+
+.rules-number {
+    width: min(100%, 220px);
+}
+
+.holiday-multiplier-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.holiday-multiplier-form input {
+    width: 110px;
+}
+
+@media (max-width: 900px) {
+    .rules-rate-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .rules-rate-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rules-save-row .btn-primary {
+        width: 100%;
+    }
+}

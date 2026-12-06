@@ -19,20 +19,32 @@ final class PayrollCalculationService
      * @param array $employee pay_type, base_rate_php, allowance_php
      * @param array $attendance rows with started_at, ended_at, is_rest_day
      * @param array $holidays rows with holiday_date, holiday_type, multiplier
-     * @param array $deductions rows with code, name, amount_php
+     * @param array $deductions rows with code, name, rate_basis_points, monthly_cap_php
      * @param array $rates overtime_multiplier, night_shift_differential_rate,
      *                     monthly_hours_divisor, regular_hours_per_day
+     * @param array $period period_type
+     * @param array $taxBrackets annual upper_bound_php and marginal_rate_basis_points rows
      */
     public function calculate(
         array $employee,
         array $attendance,
         array $holidays,
         array $deductions,
-        array $rates
+        array $rates,
+        array $period = ['period_type' => 'monthly'],
+        array $taxBrackets = []
     ): array {
         $payType = (string) ($employee['pay_type'] ?? '');
         $baseRate = (float) ($employee['base_rate_php'] ?? 0);
         $allowance = (float) ($employee['allowance_php'] ?? 0);
+        $periodType = (string) ($period['period_type'] ?? 'monthly');
+        $periodsPerYear = match ($periodType) {
+            'weekly' => 52,
+            'semimonthly' => 24,
+            'monthly' => 12,
+            default => throw new InvalidArgumentException('period_type must be weekly, semimonthly, or monthly.'),
+        };
+        $monthlyPayFactor = 12 / $periodsPerYear;
         $overtimeMultiplier = (float) ($rates['overtime_multiplier'] ?? 1.25);
         $nightRate = (float) ($rates['night_shift_differential_rate'] ?? 0.10);
         $monthlyHours = (float) ($rates['monthly_hours_divisor'] ?? 176.0);
@@ -51,6 +63,11 @@ final class PayrollCalculationService
             'daily' => $baseRate / $regularHours,
             'monthly' => $baseRate / $monthlyHours,
         };
+        $monthlyBaseSalary = match ($payType) {
+            'hourly' => $baseRate * $monthlyHours,
+            'daily' => $baseRate * ($monthlyHours / $regularHours),
+            'monthly' => $baseRate,
+        };
         $holidayCalendar = [];
         foreach ($holidays as $holiday) {
             $holidayCalendar[$holiday['holiday_date']] = [
@@ -61,6 +78,8 @@ final class PayrollCalculationService
 
         $regularMinutes = 0;
         $basicPay = 0.0;
+        $unpaidAbsenceDays = 0;
+        $paidUnworkedDays = 0;
         $overtimePay = 0.0;
         $holidayPremium = 0.0;
         $nightDifferential = 0.0;
@@ -71,6 +90,19 @@ final class PayrollCalculationService
         foreach ($attendance as $record) {
             $start = $this->parseTimestamp($record['started_at'] ?? null);
             $end = $this->parseTimestamp($record['ended_at'] ?? null);
+            $date = (string) ($record['attendance_date'] ?? '');
+            $isInsidePeriod = !isset($period['start_date'], $period['end_date'])
+                || ($date >= (string) $period['start_date'] && $date <= (string) $period['end_date']);
+            $paysWhenUnworked = array_key_exists('work_type_pays_when_unworked', $record)
+                ? (int) $record['work_type_pays_when_unworked'] === 1
+                : !empty($record['is_rest_day']);
+            if ($isInsidePeriod && ($record['status'] ?? '') === 'Absent') {
+                if ($payType === 'monthly' && !$paysWhenUnworked) {
+                    $unpaidAbsenceDays++;
+                } elseif ($payType !== 'monthly' && $paysWhenUnworked) {
+                    $paidUnworkedDays++;
+                }
+            }
             if ($start === null || $end === null) {
                 // Older attendance imports without timestamps retain basic-hour support.
                 $legacyHours = max(0.0, (float) ($record['worked_hours'] ?? 0));
@@ -158,17 +190,40 @@ final class PayrollCalculationService
         }
 
         if ($payType === 'monthly') {
-            $basicPay = $baseRate;
+            $dailyRate = $baseRate / ($monthlyHours / $regularHours);
+            $basicPay = max(0.0, $baseRate * $monthlyPayFactor - $dailyRate * $unpaidAbsenceDays);
+        } elseif ($paidUnworkedDays > 0) {
+            $basicPay += $payType === 'daily'
+                ? $baseRate * $paidUnworkedDays
+                : $hourlyRate * $regularHours * $paidUnworkedDays;
         }
 
         $normalizedDeductions = [];
         $deductionTotal = 0.0;
+        $taxScheduleActive = false;
+        $taxDeductionName = 'Withholding tax';
+        $taxableDeductions = 0.0;
         foreach ($deductions as $deduction) {
-            $amount = round((float) ($deduction['amount_php'] ?? 0), 2);
+            $code = strtoupper((string) ($deduction['code'] ?? ''));
+            if ($code === 'TAX') {
+                $taxScheduleActive = true;
+                $taxDeductionName = (string) ($deduction['name'] ?? $taxDeductionName);
+                continue;
+            }
+
+            $rateBasisPoints = (int) ($deduction['rate_basis_points'] ?? 0);
+            $monthlyAmount = $monthlyBaseSalary * $rateBasisPoints / 10000;
+            if (($deduction['monthly_cap_php'] ?? null) !== null) {
+                $monthlyAmount = min($monthlyAmount, (float) $deduction['monthly_cap_php']);
+            }
+            $amount = round($monthlyAmount * $monthlyPayFactor, 2);
             if ($amount < 0) {
                 throw new InvalidArgumentException('Deduction amounts cannot be negative.');
             }
             $deductionTotal += $amount;
+            if (in_array($code, ['SSS', 'PHILHEALTH', 'PAGIBIG'], true)) {
+                $taxableDeductions += $amount;
+            }
             $normalizedDeductions[] = [
                 'code' => (string) ($deduction['code'] ?? ''),
                 'name' => (string) ($deduction['name'] ?? ''),
@@ -176,18 +231,30 @@ final class PayrollCalculationService
             ];
         }
 
+        $allowancePay = round($allowance * $monthlyPayFactor, 2);
         $basicPay = round($basicPay, 2);
         $overtimePay = round($overtimePay, 2);
         $holidayPremium = round($holidayPremium, 2);
         $nightDifferential = round($nightDifferential, 2);
         $restDayPremium = round($restDayPremium, 2);
-        $allowancePay = round($allowance, 2);
-        $deductionTotal = round($deductionTotal, 2);
         $grossPay = round(
             $basicPay + $overtimePay + $holidayPremium + $nightDifferential
             + $restDayPremium + $allowancePay,
             2
         );
+
+        if ($taxScheduleActive && $taxBrackets !== []) {
+            $annualTaxableIncome = max(0.0, $grossPay - $taxableDeductions) * $periodsPerYear;
+            $tax = round($this->annualIncomeTax($annualTaxableIncome, $taxBrackets) / $periodsPerYear, 2);
+            $normalizedDeductions[] = [
+                'code' => 'TAX',
+                'name' => $taxDeductionName,
+                'amount_php' => $tax,
+            ];
+            $deductionTotal += $tax;
+        }
+
+        $deductionTotal = round($deductionTotal, 2);
 
         return [
             'worked_hours' => round($workedHours + $overtimeHours, 4),
@@ -204,6 +271,25 @@ final class PayrollCalculationService
             'net_pay_php' => round(max(0.0, $grossPay - $deductionTotal), 2),
             'deductions' => $normalizedDeductions,
         ];
+    }
+
+    private function annualIncomeTax(float $annualTaxableIncome, array $taxBrackets): float
+    {
+        $tax = 0.0;
+        $lowerBound = 0.0;
+        foreach ($taxBrackets as $bracket) {
+            $upperBound = $bracket['upper_bound_php'] === null
+                ? $annualTaxableIncome
+                : min($annualTaxableIncome, (float) $bracket['upper_bound_php']);
+            $taxableInBracket = max(0.0, $upperBound - $lowerBound);
+            $tax += $taxableInBracket
+                * (int) $bracket['marginal_rate_basis_points'] / 10000;
+            if ($bracket['upper_bound_php'] === null || $annualTaxableIncome <= (float) $bracket['upper_bound_php']) {
+                break;
+            }
+            $lowerBound = (float) $bracket['upper_bound_php'];
+        }
+        return $tax;
     }
 
     private function parseTimestamp(mixed $value): ?DateTimeImmutable

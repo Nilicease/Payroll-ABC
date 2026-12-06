@@ -1,164 +1,214 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payroll | Employees</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search, add, and manage employee records in Payroll ABC.">
+  <meta name="theme-color" content="#343a40">
+  <meta name="color-scheme" content="light">
+  <title>Employees | Payroll ABC</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/input-helpers.css">
   <link rel="stylesheet" href="css/employees.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-  <p id="pageMessage" class="page-message" role="status" aria-live="polite" hidden></p>
-  <div class="app" id="employeeApp" hidden>
-
-    <!-- LEFT: sidebar -->
+  <p class="page-notice notice" data-app-notice role="status" aria-live="polite" hidden></p>
+  <div class="app-shell" id="employeeApp" hidden>
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">₱</div>
-        <div>
-          <strong>PayrollPro</strong>
-          <small>Smart Payroll Solution</small>
-        </div>
-      </div>
-
-      <nav class="menu">
-        <a href="#">Dashboard</a>
-        <a href="employees.html" class="active">Employees</a>
-        <a href="#">Attendance</a>
-        <a href="#">Payslip Generation</a>
-        <a href="#">Payroll History and Reports</a>
-        <a href="#">Audit Logs</a>
-        <a href="#">Configuration</a>
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><i data-lucide="wallet"></i></span>
+        <span><span class="brand-name">Payroll ABC</span><span class="brand-subtitle">Payroll workspace</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="dashboard.html" data-roles="admin"><i class="icon" data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a href="employees.html" aria-current="page" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="users"></i>Employees</a>
+        <a href="organization.html" data-roles="admin,hr"><i class="icon" data-lucide="building-2"></i>Departments &amp; positions</a>
+        <a href="operations.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="layers-3"></i>Operations</a>
+        <a href="payroll-rules.html" data-roles="admin,accountant"><i class="icon" data-lucide="sliders-horizontal"></i>Payroll rules</a>
+        <a href="payslip.html" data-roles="admin,accountant,employee"><i class="icon" data-lucide="receipt-text"></i>Payslips</a>
+        <a href="profile.html"><i class="icon" data-lucide="user-round"></i>Account</a>
       </nav>
-
-      <div class="user">
-        <div class="avatar" id="userAvatar">?</div>
-        <div>
-          <strong id="userEmail">Loading account...</strong>
-          <small id="userRole"></small>
-        </div>
+      <div class="sidebar-user">
+        <span class="user-avatar" data-user-initials>?</span>
+        <span><span class="user-email" data-user-email></span><span class="user-role" data-user-role></span></span>
       </div>
+      <div class="sidebar-footer"><a href="index.html" data-logout><i class="icon" data-lucide="log-out"></i>Sign out</a></div>
     </aside>
 
-    <!-- RIGHT: main content -->
-    <main class="content">
-
-      <header class="topbar">
-        <input type="text" id="searchBox" placeholder="Search by name or ID...">
-        <select id="departmentFilter" aria-label="Filter by department">
-          <option value="">All departments</option>
-        </select>
+    <main class="main-content">
+      <header class="page-heading">
+        <div>
+          <p class="eyebrow">PEOPLE</p>
+          <h1>Employees</h1>
+          <p>Browse employee records, update details, and manage department assignments.</p>
+        </div>
+        <button id="addBtn" class="btn-primary" type="button" data-manage-only hidden>
+          <i class="icon" data-lucide="user-plus"></i>Add employee
+        </button>
       </header>
 
-      <div class="page-head">
-        <div>
-          <h1>Employees</h1>
-          <p>Manage your employee records.</p>
-        </div>
-        <button id="addBtn" class="btn-primary" hidden>+ Add Employee</button>
-      </div>
-
-      <!-- Summary cards -->
-      <section class="stats">
-        <div class="card stat"><span>Total Employees</span><strong id="statTotal">0</strong></div>
-        <div class="card stat"><span>Active</span><strong id="statActive">0</strong></div>
-        <div class="card stat"><span>Inactive</span><strong id="statInactive">0</strong></div>
-        <div class="card stat"><span>Terminated</span><strong id="statTerminated">0</strong></div>
+      <section class="summary-grid employee-stats" aria-label="Employee counts">
+        <article class="card stat-card"><i class="icon" data-lucide="users-round"></i><span class="stat-label">Total employees</span><strong class="stat-value" id="statTotal"><span class="skeleton skeleton-value" aria-hidden="true"></span></strong></article>
+        <article class="card stat-card"><i class="icon" data-lucide="user-check"></i><span class="stat-label">Active</span><strong class="stat-value" id="statActive"><span class="skeleton skeleton-value" aria-hidden="true"></span></strong></article>
+        <article class="card stat-card"><i class="icon" data-lucide="user-round-minus"></i><span class="stat-label">Inactive</span><strong class="stat-value" id="statInactive"><span class="skeleton skeleton-value" aria-hidden="true"></span></strong></article>
+        <article class="card stat-card"><i class="icon" data-lucide="user-round-x"></i><span class="stat-label">Terminated</span><strong class="stat-value" id="statTerminated"><span class="skeleton skeleton-value" aria-hidden="true"></span></strong></article>
       </section>
 
-      <dialog id="employeeDialog" class="modal" aria-labelledby="employeeFormTitle">
-        <form id="employeeForm" class="modal-card">
-          <div class="modal-heading">
-            <div>
-              <p class="eyebrow">EMPLOYEE RECORD</p>
-              <h2 id="employeeFormTitle">Add Employee</h2>
-            </div>
-            <button type="button" class="icon-button" id="closeEmployeeDialog" aria-label="Close dialog">×</button>
-          </div>
-
-          <div class="form-grid">
-            <div class="field">
-              <label for="empName">Name</label>
-              <input type="text" id="empName" required>
-            </div>
-
-            <div class="field">
-              <label for="empPosition">Position</label>
-              <input type="text" id="empPosition" required>
-            </div>
-
-            <div class="field">
-              <label for="empDepartment">Department</label>
-              <select id="empDepartment" required>
-                <option value="">Select department</option>
-                <option value="Operations">Operations</option>
-                <option value="Finance">Finance</option>
-                <option value="HR Department">HR Department</option>
-                <option value="IT Department">IT Department</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="empStatus">Status</label>
-              <select id="empStatus">
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Terminated">Terminated</option>
-              </select>
-            </div>
-          </div>
-
-          <p id="employeeFormError" class="form-error" role="alert" hidden></p>
-
-          <div class="form-actions">
-            <button type="submit" id="saveEmployeeBtn" class="btn-primary">Save</button>
-            <button type="button" id="cancelBtn" class="btn-light">Cancel</button>
-          </div>
-        </form>
-      </dialog>
-
-      <dialog id="deleteDialog" class="modal modal-confirm" aria-labelledby="deleteDialogTitle">
-        <div class="modal-card">
-          <div class="modal-heading">
-            <div>
-              <p class="eyebrow">CONFIRM ACTION</p>
-              <h2 id="deleteDialogTitle">Delete employee?</h2>
-            </div>
-            <button type="button" class="icon-button" id="closeDeleteDialog" aria-label="Close dialog">×</button>
-          </div>
-          <p id="deleteMessage" class="modal-copy"></p>
-          <p class="modal-note">The employee will remain in the records as terminated so payroll history is preserved.</p>
-          <p id="deleteError" class="form-error" role="alert" hidden></p>
-          <div class="form-actions">
-            <button type="button" id="confirmDeleteBtn" class="btn-danger">Confirm delete</button>
-            <button type="button" id="cancelDeleteBtn" class="btn-light">Cancel</button>
-          </div>
+      <section class="card employee-directory">
+        <div class="directory-toolbar">
+          <label class="search-control">
+            <i class="icon" data-lucide="search"></i>
+            <input id="searchBox" type="search" placeholder="Search by name or employee number">
+          </label>
+          <label class="filter-control">
+            <span class="sr-only">Filter by department</span>
+            <i class="icon" data-lucide="filter"></i>
+            <select id="departmentFilter" aria-label="Filter by department">
+              <option value="">All departments</option>
+            </select>
+          </label>
         </div>
-      </dialog>
-
-      <!-- Table -->
-      <section class="card table-card">
-        <table class="emp-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Position</th>
-              <th>Department</th>
-              <th>Status</th>
-              <th id="actionsHeader" hidden>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="employeeTableBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="data-table employee-table">
+            <thead>
+              <tr>
+                <th scope="col">Employee number</th>
+                <th scope="col">Employee</th>
+                <th scope="col">Department</th>
+                <th scope="col">Position</th>
+                <th scope="col">Status</th>
+                <th scope="col" data-manage-only hidden>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employeeTableBody"></tbody>
+          </table>
+        </div>
       </section>
-
     </main>
   </div>
 
-  <script src="js/api.js"></script>
-  <script src="js/employees.js"></script>
+  <dialog id="employeeDialog" class="modal" aria-labelledby="employeeDialogTitle">
+    <form id="employeeForm" class="modal-card">
+      <div class="modal-header">
+        <div><p id="employeeDialogEyebrow">NEW EMPLOYEE</p><h2 id="employeeDialogTitle">Add employee</h2></div>
+        <button class="btn-icon" type="button" data-close-employee aria-label="Close dialog"><i class="icon" data-lucide="x"></i></button>
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>Employee number</span><input name="employee_number" required placeholder="e.g. EMP-0042"></label>
+        <label class="field"><span>First name</span><input name="first_name" required placeholder="First name"></label>
+        <label class="field"><span>Middle name <small class="field-help">Optional</small></span><input name="middle_name" placeholder="Middle name"></label>
+        <label class="field"><span>Last name</span><input name="last_name" required placeholder="Last name"></label>
+        <label class="field"><span>Email <small class="field-help">Optional</small></span><input name="email" type="email" placeholder="name@company.com"></label>
+        <label class="field"><span>Phone <small class="field-help">Optional</small></span><input name="phone" type="tel" maxlength="40" placeholder="Phone number"></label>
+        <label class="field"><span>Sex</span><select name="sex"><option value="unspecified">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
+        <label class="field"><span>Birthday <small class="field-help">Optional</small></span><input name="birthday" type="date"></label>
+        <label class="field"><span>Civil status</span><select name="civil_status"><option value="single">Single</option><option value="married">Married</option><option value="widowed">Widowed</option><option value="divorced">Divorced</option><option value="seperated">Separated</option></select></label>
+        <label class="field"><span>Hire date</span><input name="hire_date" type="date" required></label>
+        <label class="field"><span>Department <small class="field-help">Optional</small></span>
+          <select name="department_id" id="employeeDepartmentSelect">
+            <option value="">Unassigned</option>
+          </select>
+        </label>
+        <label class="field"><span>Position <small class="field-help">Optional</small></span>
+          <select name="position_id" id="employeePositionSelect">
+            <option value="">Unassigned</option>
+          </select>
+        </label>
+        <label class="field"><span>Pay type</span>
+          <select name="pay_type" required>
+            <option value="monthly">Monthly</option>
+            <option value="daily">Daily</option>
+            <option value="hourly">Hourly</option>
+          </select>
+        </label>
+        <label class="field"><span>Base rate (PHP)</span><input name="base_rate" type="number" min="0" step="0.01" value="0" required placeholder="0.00"></label>
+        <label class="field"><span>Allowance (PHP)</span><input name="allowance" type="number" min="0" step="0.01" value="0" required placeholder="0.00"></label>
+        <label class="field" id="employeeStatusField" hidden><span>Employment status</span><select name="employment_status"><option value="active">Active</option><option value="inactive">Inactive</option><option value="terminated">Terminated</option></select></label>
+      </div>
+      <p class="form-error" id="employeeFormError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" data-close-employee>Cancel</button>
+        <button class="btn-primary" id="saveEmployeeBtn" type="submit"><i class="icon" data-lucide="user-plus"></i>Create employee</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="payDialog" class="modal modal-confirm" aria-labelledby="payDialogTitle">
+    <form id="payForm" class="modal-card">
+      <div class="modal-header">
+        <div><p>EMPLOYEE PAY</p><h2 id="payDialogTitle">Update pay details</h2></div>
+        <button class="btn-icon" type="button" data-close-pay aria-label="Close dialog"><i class="icon" data-lucide="x"></i></button>
+      </div>
+      <p class="modal-copy" id="payEmployeeName"></p>
+      <p class="modal-note">Only administrators and HR can update pay details. Changes are recorded in the audit history.</p>
+      <div class="form-grid pay-form-grid">
+        <label class="field"><span>Pay schedule</span>
+          <select name="pay_type" required>
+            <option value="hourly">Hourly</option>
+            <option value="daily">Daily</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
+        <label class="field"><span>Base pay / rate (PHP)</span><input name="base_rate" type="number" min="0" max="1000000000" step="0.01" required></label>
+        <label class="field"><span>Allowance (PHP)</span><input name="allowance" type="number" min="0" max="1000000000" step="0.01" required></label>
+      </div>
+      <p class="form-error" id="payFormError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" data-close-pay>Cancel</button>
+        <button class="btn-primary" id="savePayBtn" type="submit">Save pay details</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="statusDialog" class="modal modal-confirm" aria-labelledby="statusDialogTitle">
+    <form id="statusForm" class="modal-card">
+      <div class="modal-header">
+        <div><p>EMPLOYEE RECORD</p><h2 id="statusDialogTitle">Update status</h2></div>
+        <button class="btn-icon" type="button" data-close-status aria-label="Close dialog"><i class="icon" data-lucide="x"></i></button>
+      </div>
+      <p class="modal-copy" id="statusEmployeeName"></p>
+      <p class="modal-note">You can update employment status and pay details here. Other employee information is read-only.</p>
+      <label class="field status-field"><span>Employment status</span>
+        <select name="employment_status" required>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="terminated">Terminated</option>
+        </select>
+      </label>
+      <p class="form-error" id="statusFormError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" data-close-status>Cancel</button>
+        <button class="btn-primary" id="saveStatusBtn" type="submit">Save status</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteDialog" class="modal modal-confirm" aria-labelledby="deleteDialogTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div><p>CONFIRM ACTION</p><h2 id="deleteDialogTitle">Terminate employee?</h2></div>
+        <button class="btn-icon" type="button" data-close-delete aria-label="Close dialog"><i class="icon" data-lucide="x"></i></button>
+      </div>
+      <p class="modal-copy" id="deleteMessage"></p>
+      <p class="modal-note">The employee record will be retained for payroll history and marked as terminated.</p>
+      <p class="form-error" id="deleteError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" data-close-delete>Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn" type="button"><i class="icon" data-lucide="user-x"></i>Terminate employee</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/session.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/selects.js" defer></script>
+  <script src="js/input-helpers.js" defer></script>
+  <script src="js/employees.js" defer></script>
 </body>
 </html>

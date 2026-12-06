@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create and manage attendance work types used in payroll.">
+  <meta name="theme-color" content="#343a40">
+  <meta name="color-scheme" content="light">
+  <title>Attendance Work Types | Payroll ABC</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/attendance-types.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <p class="page-notice notice" data-app-notice role="status" aria-live="polite" hidden></p>
+  <div class="app-shell" id="attendanceTypesApp" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><i data-lucide="wallet"></i></span>
+        <span><span class="brand-name">Payroll ABC</span><span class="brand-subtitle">Payroll workspace</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="dashboard.html" data-roles="admin"><i class="icon" data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a href="employees.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="users"></i>Employees</a>
+        <a href="organization.html" data-roles="admin,hr"><i class="icon" data-lucide="building-2"></i>Departments &amp; positions</a>
+        <a href="operations.html" aria-current="page" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="layers-3"></i>Operations</a>
+        <a href="payroll-rules.html" data-roles="admin,accountant"><i class="icon" data-lucide="sliders-horizontal"></i>Payroll rules</a>
+        <a href="payslip.html" data-roles="admin,accountant,employee"><i class="icon" data-lucide="receipt-text"></i>Payslips</a>
+        <a href="profile.html"><i class="icon" data-lucide="user-round"></i>Account</a>
+      </nav>
+      <div class="sidebar-user">
+        <span class="user-avatar" data-user-initials>?</span>
+        <span><span class="user-email" data-user-email></span><span class="user-role" data-user-role></span></span>
+      </div>
+      <div class="sidebar-footer"><a href="index.html" data-logout><i class="icon" data-lucide="log-out"></i>Sign out</a></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-heading">
+        <div>
+          <p class="eyebrow">ATTENDANCE SETUP</p>
+          <h1>Attendance work types</h1>
+          <p>Choose which day an employee worked, rested, or took leave. Pay treatment is used when payroll is processed.</p>
+        </div>
+        <a class="btn-secondary" href="operations.html"><i class="icon" data-lucide="arrow-left"></i>Back to operations</a>
+      </header>
+
+      <section class="card attendance-type-editor">
+        <div class="section-title"><i class="icon" data-lucide="list-plus"></i><div><h2 id="attendanceTypeFormTitle">Add a work type</h2><p>Inactive work types remain on older attendance records but are removed from new selections.</p></div></div>
+        <form id="attendanceTypeForm" class="form-grid">
+          <label class="field"><span>Name</span><input name="name" required maxlength="60" placeholder="e.g. Training day"></label>
+          <label class="field checkbox-field"><input name="pays_when_unworked" type="checkbox"><span>Pay this day when no hours are recorded</span></label>
+          <label class="field checkbox-field"><input name="is_rest_day" type="checkbox"><span>Apply rest-day premium to worked hours</span></label>
+          <label class="field checkbox-field"><input name="active" type="checkbox" checked><span>Available for new attendance records</span></label>
+          <div class="form-actions full-width">
+            <button class="btn-primary" id="saveAttendanceType" type="submit"><i class="icon" data-lucide="plus"></i>Add work type</button>
+            <button class="btn-secondary" id="cancelAttendanceTypeEdit" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <p class="form-error" id="attendanceTypeError" role="alert" hidden></p>
+      </section>
+
+      <section class="card attendance-type-list">
+        <div class="section-title"><i class="icon" data-lucide="clipboard-list"></i><div><h2>Work type options</h2><p>Present days are paid based on their recorded hours. Unpaid leave is excluded from paid time.</p></div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Work type</th><th>Pay when no hours</th><th>Rest-day premium</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="attendanceTypeRows"><tr><td class="empty-state" colspan="5">Loading work types…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/session.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/selects.js" defer></script>
+  <script src="js/attendance-types.js" defer></script>
+</body>
+</html>

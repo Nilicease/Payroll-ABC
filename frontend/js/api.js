@@ -1,8 +1,8 @@
 (() => {
     "use strict";
 
-    const baseUrl = (window.PAYROLL_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
-    const dashboardRoles = Object.freeze(["admin", "hr", "manager", "accountant"]);
+    const baseUrl = "http://127.0.0.1:8000";
+    const dashboardRoles = Object.freeze(["admin"]);
 
     async function request(path, { method = "GET", body } = {}) {
         const options = {
@@ -71,32 +71,65 @@
             dashboardRoles,
             login: (credentials) => post("/login", credentials),
             logout: () => request("/logout", { method: "POST" }),
+            changePassword: (change) => post("/change-password", change),
             whoAmI: () => request("/whoami"),
             requireDashboardAccess,
         },
 
+        profile: {
+            get: () => request("/profile"),
+            update: (profile) => post("/profile", profile),
+        },
+
         users: {
             list: () => request("/users"),
+            availableEmployees: () => request("/users/available-employees"),
+            unlinkedEmployees: () => request("/users/unlinked-employees"),
             create: (user) => post("/users", user),
+            linkEmployee: (link) => post("/users/link-employee", link),
             setStatus: (change) => post("/users/status", change),
         },
 
         employees: {
             list: ({ search } = {}) => request(`/employees${queryString({ search })}`),
             create: (employee) => post("/employees", employee),
+            update: (employee) => post("/employees/update", employee),
             setStatus: (change) => post("/employees/status", change),
+            updateCompensation: (change) => post("/employees/compensation", change),
+        },
+
+        organization: {
+            departments: () => request("/departments"),
+            createDepartment: (department) => post("/departments", department),
+            updateDepartment: (department) => post("/departments/update", department),
+            positions: () => request("/positions"),
+            createPosition: (position) => post("/positions", position),
+            updatePosition: (position) => post("/positions/update", position),
         },
 
         attendance: {
             record: (attendance) => post("/attendance", attendance),
             list: ({ employeeId } = {}) =>
                 request(`/attendance${queryString({ employee_id: employeeId })}`),
+            types: () => request("/attendance-types"),
+            manageTypes: () => request("/attendance-types/manage"),
+            createType: (type) => post("/attendance-types", type),
+            updateType: (type) => post("/attendance-types/update", type),
+            deleteType: (id) => post("/attendance-types/delete", { id }),
         },
 
         payroll: {
             createPeriod: (period) => post("/payroll/periods", period),
             listPeriods: () => request("/payroll/periods"),
+            deletePeriod: (periodId) => post("/payroll/periods/delete", { period_id: periodId }),
+            rules: () => request("/payroll/rules"),
+            updateRules: (rules) => post("/payroll/rules", rules),
+            deductions: () => request("/payroll/deductions"),
+            createDeduction: (deduction) => post("/payroll/deductions", deduction),
+            updateDeduction: (deduction) => post("/payroll/deductions/update", deduction),
+            deleteDeduction: (id) => post("/payroll/deductions/delete", { id }),
             process: (periodId) => post("/payroll/process", { period_id: periodId }),
+            reprocess: (periodId) => post("/payroll/reprocess", { period_id: periodId }),
             register: (periodId) =>
                 request(`/payroll/register${queryString({ period_id: periodId })}`),
             approve: (periodId) => post("/payroll/approve", { period_id: periodId }),
@@ -109,6 +142,8 @@
                     employee_id: employeeId,
                     period_id: periodId,
                 })}`),
+            getAll: (periodId) =>
+                request(`/payslips${queryString({ period_id: periodId })}`),
         },
 
         reports: {
@@ -130,6 +165,9 @@
         holidays: {
             list: () => request("/holidays"),
             create: (holiday) => post("/holidays", holiday),
+            update: (holiday) => post("/holidays/update", holiday),
+            delete: (id) => post("/holidays/delete", { id }),
+            updateMultiplier: (change) => post("/holidays/multiplier", change),
         },
     });
 })();

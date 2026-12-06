@@ -210,4 +210,39 @@ assertSameValue(300.0, $restHolidayNight['rest_day_premium_php'], 'Holiday/rest 
 assertSameValue(130.0, $restHolidayNight['night_shift_differential_php'], 'Night differential over holiday/rest rate');
 assertSameValue(1430.0, $restHolidayNight['gross_pay_php'], 'Combined holiday, rest-day, and NSD rate');
 
+$monthlyWithAbsence = $calculator->calculate(
+    ['pay_type' => 'monthly', 'base_rate_php' => 10000.0, 'allowance_php' => 0.0],
+    [
+        [
+            'attendance_date' => '2026-11-02',
+            'status' => 'Absent',
+            'work_type_pays_when_unworked' => 0,
+        ],
+        [
+            'attendance_date' => '2026-11-03',
+            'status' => 'Absent',
+            'work_type_pays_when_unworked' => 1,
+        ],
+    ],
+    [],
+    [],
+    $rates,
+    ['period_type' => 'monthly', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30']
+);
+assertSameValue(9545.45, $monthlyWithAbsence['basic_pay_php'], 'Monthly pay deducts only unpaid recorded absences');
+
+$dailyPaidLeave = $calculator->calculate(
+    ['pay_type' => 'daily', 'base_rate_php' => 800.0, 'allowance_php' => 0.0],
+    [[
+        'attendance_date' => '2026-11-02',
+        'status' => 'Absent',
+        'work_type_pays_when_unworked' => 1,
+    ]],
+    [],
+    [],
+    $rates,
+    ['period_type' => 'monthly', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30']
+);
+assertSameValue(800.0, $dailyPaidLeave['basic_pay_php'], 'Daily-paid employee receives configured paid leave');
+
 echo "All attendance and payroll calculation tests passed.\n";

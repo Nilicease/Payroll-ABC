@@ -1,261 +1,131 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payslip Receipt</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --side:#3f5157; --side2:#4c5f66; --accent:#e8794d; --accent-d:#d4673c;
-  --bg:#f3ebe4; --card:#fbf6f2; --line:#eadfd6; --ink:#2b3a40; --mute:#7a8589;
-  --green:#2f9e63; --soft:#f4e3d9;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Poppins",Arial,sans-serif}
-.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-button,input{font:inherit}
-
-/* sidebar */
-.side{background:var(--side);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:6px}
-.brand{display:flex;gap:10px;align-items:center;padding:0 8px 22px}
-.logo{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-size:20px}
-.brand b{display:block;font-size:18px;line-height:1.1}
-.brand small{font-size:11px;opacity:.8}
-.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#e7ecee;text-decoration:none}
-.nav span{width:20px;text-align:center}
-.nav.on{background:var(--accent);font-weight:600}
-.nav:not(.on):hover{background:var(--side2)}
-.user{margin-top:auto;border-top:1px solid var(--side2);padding:16px 8px 0;display:flex;gap:10px;align-items:center}
-.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:600}
-.user small{display:block;opacity:.75;font-size:12px}
-
-/* main */
-.main{padding:18px 28px 40px;min-width:0}
-.topbar{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:22px}
-.search{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 14px;color:var(--mute)}
-.pill{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:#fff}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{margin:0;font-size:30px;line-height:1.2}
-.sub{margin:0;color:var(--mute)}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:600;cursor:pointer}
-.btn:hover{background:var(--accent-d)}
-.btn:focus-visible,input:focus-visible,.add:focus-visible,.x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
-.stat,.panel{background:var(--card);border-radius:14px;box-shadow:0 1px 3px rgba(60,40,30,.07)}
-.stat{padding:18px;display:flex;gap:14px;align-items:center}
-.ico{width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
-.stat small{color:var(--mute)}
-.stat strong{display:block;font-size:24px;line-height:1.2}
-
-.grid{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
-.panel{padding:20px}
-.panel h3{margin:0 0 14px;font-size:16px}
-fieldset{border:0;padding:0;margin:0 0 18px}
-legend{font-weight:600;padding:0;margin-bottom:8px}
-label{display:block;font-size:12px;color:var(--mute);margin-bottom:10px}
-input{width:100%;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:3px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row{display:grid;grid-template-columns:1fr 96px 34px;gap:6px;margin-bottom:6px}
-.row input{margin:0}
-.x{border:1px solid var(--line);background:#fff;color:var(--mute);border-radius:8px;font-size:18px;cursor:pointer}
-.x:hover{color:var(--accent-d);border-color:var(--accent)}
-.add{background:transparent;border:1px dashed var(--accent);color:var(--accent-d);border-radius:8px;padding:7px;width:100%;cursor:pointer}
-
-/* slip */
-.slip{background:#fff}
-.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--side);padding-bottom:14px;margin-bottom:16px}
-.top h2{margin:0;font-size:20px}
-.co{font-weight:600;font-size:16px;color:var(--accent-d)}
-.meta{color:var(--mute);font-size:13px}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:18px}
-.info b{display:block;font-size:12px;font-weight:500;color:var(--mute)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:13px;padding:6px 0;border-bottom:2px solid var(--accent)}
-td{padding:6px 0;border-bottom:1px solid var(--line)}
-th:last-child,td:last-child{text-align:right}
-tfoot td{font-weight:600;border-bottom:0;border-top:1px solid var(--side);padding-top:8px}
-.net{margin-top:22px;background:var(--side);color:#fff;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.net strong{font-size:28px;color:#ffb596}
-.note{margin:16px 0 0;font-size:12px;color:var(--mute)}
-
-@media(max-width:1100px){.grid{grid-template-columns:1fr}}
-@media(max-width:800px){
-  .layout{grid-template-columns:1fr}
-  .side{flex-direction:row;overflow-x:auto;padding:12px}
-  .brand{padding:0 8px 0 0}.nav span,.user,.nav:nth-child(n+4){display:none}
-  .stats,.cols,.info{grid-template-columns:1fr}
-  .main{padding:14px}
-}
-@media print{
-  body{background:#fff}
-  .side,.topbar,.head,.stats,.form{display:none!important}
-  .layout,.grid{display:block}.main{padding:0}
-  .panel{box-shadow:none}
-  .net{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View a saved payroll payslip from Payroll ABC.">
+  <meta name="theme-color" content="#343a40">
+  <meta name="color-scheme" content="light">
+  <title>Payslips | Payroll ABC</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/payslip.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-<div class="layout">
-
-  <aside class="side">
-    <div class="brand"><div class="logo">👛</div><div><b>PayrollPro</b><small>Smart Payroll Solution</small></div></div>
-    <a class="nav" href="#"><span>🏠</span>Dashboard</a>
-    <a class="nav" href="#"><span>👥</span>Employees</a>
-    <a class="nav" href="#"><span>🏢</span>Departments</a>
-    <a class="nav" href="#"><span>🗓</span>Attendance</a>
-    <a class="nav on" href="#"><span>💵</span>Payslip</a>
-    <a class="nav" href="#"><span>📄</span>Reports</a>
-    <a class="nav" href="#"><span>⚙️</span>Settings</a>
-    <div class="user"><div class="avatar">JS</div><div>John Santos<small>Administrator</small></div></div>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <div class="search">🔍 Search employees, departments…</div>
-      <div class="pill" id="monthPill">Dec 2026</div>
-    </div>
-
-    <div class="head">
-      <div>
-        <h1>Payslip Receipt</h1>
-        <p class="sub">Fill in the details. The payslip updates on the right.</p>
+  <p class="page-notice notice" data-app-notice role="status" aria-live="polite" hidden></p>
+  <div class="app-shell" id="payslipApp" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><i data-lucide="wallet"></i></span>
+        <span><span class="brand-name">Payroll ABC</span><span class="brand-subtitle">Payroll workspace</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="dashboard.html" data-roles="admin"><i class="icon" data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a href="employees.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="users"></i>Employees</a>
+        <a href="organization.html" data-roles="admin,hr"><i class="icon" data-lucide="building-2"></i>Departments &amp; positions</a>
+        <a href="operations.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="layers-3"></i>Operations</a>
+        <a href="payroll-rules.html" data-roles="admin,accountant"><i class="icon" data-lucide="sliders-horizontal"></i>Payroll rules</a>
+        <a href="payslip.html" aria-current="page" data-roles="admin,accountant,employee"><i class="icon" data-lucide="receipt-text"></i>Payslips</a>
+        <a href="profile.html"><i class="icon" data-lucide="user-round"></i>Account</a>
+      </nav>
+      <div class="sidebar-user">
+        <span class="user-avatar" data-user-initials>?</span>
+        <span><span class="user-email" data-user-email></span><span class="user-role" data-user-role></span></span>
       </div>
-      <button class="btn" id="print" type="button">Print payslip</button>
-    </div>
+      <div class="sidebar-footer"><a href="index.html" data-logout><i class="icon" data-lucide="log-out"></i>Sign out</a></div>
+    </aside>
 
-    <div class="stats">
-      <div class="stat"><div class="ico">💰</div><div><small>Gross pay</small><strong id="sGross">₱0.00</strong></div></div>
-      <div class="stat"><div class="ico">➖</div><div><small>Total deductions</small><strong id="sDed">₱0.00</strong></div></div>
-      <div class="stat"><div class="ico">✅</div><div><small>Net pay</small><strong id="sNet">₱0.00</strong></div></div>
-    </div>
+    <main class="main-content">
+      <header class="page-heading">
+        <div><p class="eyebrow">PAYROLL</p>        <h1>Payslips</h1><p>View a saved payslip or prepare a combined print view for a full payroll period.</p></div>
+        <button id="printPayslip" class="btn-secondary" type="button" disabled><i class="icon" data-lucide="printer"></i>Print</button>
+      </header>
 
-    <div class="grid">
-      <section class="panel form">
-        <h3>Payslip details</h3>
-        <fieldset>
-          <legend>Employer and employee</legend>
-          <label>Company name<input id="company" value="Your Company Inc."></label>
-          <label>Employee name<input id="empName" value="Juan Dela Cruz"></label>
-          <div class="two">
-            <label>Employee ID<input id="empId" value="EMP-0042"></label>
-            <label>Position<input id="position" value="Staff"></label>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Pay period</legend>
-          <div class="two">
-            <label>Month<input id="month" type="month" value="2026-12"></label>
-            <label>Pay date<input id="payDate" type="date" value="2026-12-03"></label>
-          </div>
-          <label>Currency symbol<input id="cur" value="₱" maxlength="4"></label>
-        </fieldset>
-        <fieldset>
-          <legend>Earnings</legend>
-          <div id="earnRows"></div>
-          <button class="add" type="button" data-add="earn">+ Add earning</button>
-        </fieldset>
-        <fieldset>
-          <legend>Deductions</legend>
-          <div id="dedRows"></div>
-          <button class="add" type="button" data-add="ded">+ Add deduction</button>
-        </fieldset>
+      <section class="card payslip-search">
+        <div class="section-title"><i class="icon" data-lucide="file-search"></i><h2>Find a payslip</h2></div>
+        <p id="employeeHint" class="field-help" hidden>Choose one of your available payroll periods to view your saved payslip.</p>
+        <form id="payslipForm" class="payslip-filters">
+          <label class="field" id="employeeSelectField" hidden>
+            <span>Employee</span>
+            <select id="employeeSelect" name="employee_id"></select>
+          </label>
+          <label class="field" id="periodSelectField" hidden>
+            <span>Payroll period</span>
+            <select id="periodSelect" name="period_id"></select>
+          </label>
+          <button class="btn-primary" type="submit"><i class="icon" data-lucide="search"></i>Load payslip</button>
+        </form>
+        <p class="form-error" id="payslipError" role="alert" hidden></p>
       </section>
 
-      <section class="panel slip">
-        <div class="top">
-          <div><h2>Payslip</h2><div class="meta" id="pPeriod"></div></div>
-          <div style="text-align:right"><div class="co" id="pCompany"></div><div class="meta" id="pPayDate"></div></div>
+      <section id="payslipLoading" class="card payslip-loading" hidden aria-label="Loading payslips" aria-live="polite">
+        <span class="skeleton skeleton-line"></span>
+        <div class="payslip-loading-summary">
+          <span class="skeleton skeleton-value"></span>
+          <span class="skeleton skeleton-value"></span>
+          <span class="skeleton skeleton-value"></span>
         </div>
-        <div class="info">
-          <div><b>Employee</b><span id="pName"></span></div>
-          <div><b>Employee ID</b><span id="pId"></span></div>
-          <div><b>Position</b><span id="pPos"></span></div>
-        </div>
-        <div class="cols">
-          <table><thead><tr><th>Earnings</th><th>Amount</th></tr></thead><tbody id="pEarn"></tbody>
-            <tfoot><tr><td>Gross pay</td><td id="pGross"></td></tr></tfoot></table>
-          <table><thead><tr><th>Deductions</th><th>Amount</th></tr></thead><tbody id="pDed"></tbody>
-            <tfoot><tr><td>Total deductions</td><td id="pTotDed"></td></tr></tfoot></table>
-        </div>
-        <div class="net"><span>Net pay</span><strong id="pNet"></strong></div>
-        <p class="note">This is a computer-generated payslip and needs no signature.</p>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line"></span>
       </section>
-    </div>
-  </main>
-</div>
 
-<script>
-const $ = id => document.getElementById(id);
-const data = {
-  earn: [{n:"Basic salary", a:25000}],
-  ded:  [{n:"SSS", a:1125}, {n:"PhilHealth", a:625}, {n:"Pag-IBIG", a:200}]
-};
-const rowsEl = {earn: $("earnRows"), ded: $("dedRows")};
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      <section id="payslipResult" class="payslip-result" hidden>
+        <div class="summary-grid payslip-summary">
+          <article class="card stat-card"><span class="stat-label">Gross pay</span><strong class="stat-value" id="grossAmount">—</strong></article>
+          <article class="card stat-card"><span class="stat-label">Deductions</span><strong class="stat-value" id="deductionAmount">—</strong></article>
+          <article class="card stat-card"><span class="stat-label">Net pay</span><strong class="stat-value" id="netAmount">—</strong></article>
+        </div>
 
-function money(n){
-  return $("cur").value + (Number(n)||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-}
-function buildRows(kind){
-  rowsEl[kind].innerHTML = data[kind].map((r,i) => `
-    <div class="row">
-      <input data-k="${kind}" data-i="${i}" data-f="n" value="${esc(r.n)}" aria-label="Name">
-      <input data-k="${kind}" data-i="${i}" data-f="a" type="number" min="0" value="${r.a}" aria-label="Amount">
-      <button class="x" type="button" data-k="${kind}" data-del="${i}" aria-label="Remove">×</button>
-    </div>`).join("");
-}
-function fmtDate(v){
-  if(!v) return "";
-  const d = new Date(v + "T00:00:00");
-  return d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
-}
-function render(){
-  const gross = data.earn.reduce((s,r)=>s+(+r.a||0),0);
-  const ded = data.ded.reduce((s,r)=>s+(+r.a||0),0);
-  const m = $("month").value;
-  const mLong = m ? new Date(m + "-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"}) : "";
-  const mShort = m ? new Date(m + "-01T00:00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"}) : "";
+        <article class="card payslip-document">
+          <header class="payslip-document-header">
+            <div>
+              <p class="eyebrow">PAYROLL ABC</p>
+              <h2>Payslip receipt</h2>
+            </div>
+            <span id="recordStatus" class="badge"></span>
+          </header>
+          <dl class="payslip-identity">
+            <div><dt>Employee</dt><dd id="slipEmployee">—</dd></div>
+            <div><dt>Employee number</dt><dd id="slipEmployeeNumber">—</dd></div>
+            <div><dt>Pay period</dt><dd id="slipPeriod">—</dd></div>
+            <div><dt>Payment status</dt><dd id="slipStatus">—</dd></div>
+          </dl>
+          <div class="payslip-tables">
+            <section>
+              <h3>Earnings</h3>
+              <table class="data-table">
+                <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+                <tbody id="earningsBody"></tbody>
+              </table>
+            </section>
+            <section>
+              <h3>Deductions</h3>
+              <table class="data-table">
+                <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+                <tbody id="deductionsBody"></tbody>
+              </table>
+            </section>
+          </div>
+          <p class="payslip-note">This payslip reflects the saved payroll record. Amounts are shown in Philippine pesos.</p>
+        </article>
+      </section>
+      <section id="bulkPayslipResults" class="bulk-payslip-results" hidden aria-label="All employee payslips"></section>
+      <button id="exportPayslips" class="btn-secondary" type="button" disabled>
+        <i class="icon" data-lucide="file-spreadsheet"></i>Export for Excel
+      </button>
+    </main>
+  </div>
 
-  $("pCompany").textContent = $("company").value;
-  $("pName").textContent = $("empName").value;
-  $("pId").textContent = $("empId").value;
-  $("pPos").textContent = $("position").value;
-  $("pPeriod").textContent = "Pay period: " + mLong;
-  $("pPayDate").textContent = "Pay date: " + fmtDate($("payDate").value);
-  $("monthPill").textContent = mShort;
-  const list = arr => arr.map(r => <tr><td>${esc(r.n)}</td><td>${money(r.a)}</td></tr>).join("");
-  $("pEarn").innerHTML = list(data.earn);
-  $("pDed").innerHTML = list(data.ded);
-  $("pGross").textContent = $("sGross").textContent = money(gross);
-  $("pTotDed").textContent = $("sDed").textContent = money(ded);
-  $("pNet").textContent = $("sNet").textContent = money(gross - ded);
-}
-
-document.addEventListener("input", e => {
-  const t = e.target, k = t.dataset.k;
-  if(k){ data[k][t.dataset.i][t.dataset.f] = t.dataset.f === "a" ? t.value : t.value; }
-  render();
-});
-document.addEventListener("click", e => {
-  const t = e.target;
-  if(t.dataset.add){
-    const k = t.dataset.add;
-    data[k].push({n:"", a:0});
-    buildRows(k); render();
-    rowsEl[k].lastElementChild.querySelector("input").focus();
-  } else if(t.dataset.del !== undefined){
-    const k = t.dataset.k;
-    data[k].splice(+t.dataset.del, 1);
-    buildRows(k); render();
-  }
-});
-$("print").addEventListener("click", () => window.print());
-
-buildRows("earn"); buildRows("ded"); render();
-</script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/session.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/selects.js" defer></script>
+  <script src="js/csv-export.js" defer></script>
+  <script src="js/payslip.js" defer></script>
 </body>
 </html>

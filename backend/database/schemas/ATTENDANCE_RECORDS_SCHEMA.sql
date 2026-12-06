@@ -14,9 +14,11 @@ CREATE TABLE attendance_records (
     break_started_at TEXT,
     break_ended_at TEXT,
     is_rest_day INTEGER NOT NULL DEFAULT 0 CHECK (is_rest_day IN (0, 1)),
+    attendance_type_id INTEGER,
     corrected_at TEXT,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT,
+    FOREIGN KEY (attendance_type_id) REFERENCES attendance_types(id) ON DELETE SET NULL,
     UNIQUE(employee_id, attendance_date)
 );

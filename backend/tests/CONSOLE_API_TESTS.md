@@ -174,6 +174,22 @@ api -X POST "$API/payroll/process" \
 api "$API/payroll/register?period_id=$PERIOD_ID"
 ```
 
+For payroll calculations, missing attendance on Monday through Friday is
+treated as unpaid absence after the employee's hire date. Weekends and
+configured active holidays are excluded. This does not create an attendance
+record.
+
+To recalculate a processed, unapproved period after correcting attendance or
+payroll settings, use the explicit reprocess route:
+
+```bash
+api -X POST "$API/payroll/reprocess" \
+  --data-raw "{\"period_id\":$PERIOD_ID}"
+```
+
+The regular process route cannot be used a second time. Approved and released
+periods cannot be reprocessed.
+
 Check `basic_pay_php`, `holiday_premium_php`, `night_shift_differential_php`, `gross_pay_php`, and `net_pay_php` in the register. The exact values depend on the employee rate, configured deductions, attendance, and holiday.
 
 ## 7. Review payslip and reports
@@ -186,6 +202,7 @@ api "$API/reports/department-cost?period_id=$PERIOD_ID"
 ```
 
 The API returns each result in the common JSON response envelope (`status`, `message`, `data`, `errors`, and `meta`).
+The attendance report includes both its status summary and employee-level `details`, which can be exported from Operations as an Excel-compatible CSV file.
 
 ## 8. Approve and release payroll
 

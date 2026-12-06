@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage percentage-based payroll deduction schedules.">
+  <meta name="theme-color" content="#343a40">
+  <meta name="color-scheme" content="light">
+  <title>Deduction Schedules | Payroll ABC</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/deductions.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <p class="page-notice notice" data-app-notice role="status" aria-live="polite" hidden></p>
+  <div class="app-shell" id="deductionsApp" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><i data-lucide="wallet"></i></span>
+        <span><span class="brand-name">Payroll ABC</span><span class="brand-subtitle">Payroll workspace</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="dashboard.html" data-roles="admin"><i class="icon" data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a href="employees.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="users"></i>Employees</a>
+        <a href="organization.html" data-roles="admin,hr"><i class="icon" data-lucide="building-2"></i>Departments &amp; positions</a>
+        <a href="operations.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="layers-3"></i>Operations</a>
+        <a href="payroll-rules.html" data-roles="admin,accountant"><i class="icon" data-lucide="sliders-horizontal"></i>Payroll rules</a>
+        <a href="payslip.html" data-roles="admin,accountant,employee"><i class="icon" data-lucide="receipt-text"></i>Payslips</a>
+        <a href="profile.html"><i class="icon" data-lucide="user-round"></i>Account</a>
+      </nav>
+      <div class="sidebar-user">
+        <span class="user-avatar" data-user-initials>?</span>
+        <span><span class="user-email" data-user-email></span><span class="user-role" data-user-role></span></span>
+      </div>
+      <div class="sidebar-footer"><a href="index.html" data-logout><i class="icon" data-lucide="log-out"></i>Sign out</a></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-heading">
+        <div>
+          <p class="eyebrow">PAYROLL SETUP</p>
+          <h1>Deduction schedules</h1>
+          <p>Rates apply to monthly base salary and are adjusted for each pay period.</p>
+        </div>
+        <a class="btn-secondary" href="payroll-rules.html"><i class="icon" data-lucide="arrow-left"></i>Back to payroll rules</a>
+      </header>
+
+      <section class="card deduction-editor" aria-labelledby="deductionFormTitle">
+        <div class="section-title">
+          <i class="icon" data-lucide="landmark"></i>
+          <div><h2 id="deductionFormTitle">Add a deduction</h2><p>Enter the rate as a percentage. Optional caps limit the monthly amount.</p></div>
+        </div>
+        <form id="deductionForm" class="form-grid">
+          <label class="field"><span>Name</span><input name="name" required maxlength="100" placeholder="e.g. Health contribution"></label>
+          <label class="field"><span>Code</span><input name="code" required maxlength="30" pattern="[A-Za-z][A-Za-z0-9_]*" placeholder="e.g. HEALTH"></label>
+          <label class="field"><span>Rate (%)</span><input name="rate_percent" type="number" min="0" max="100" step="0.01" required placeholder="0.00"></label>
+          <label class="field"><span>Monthly maximum (PHP) <small class="field-help">Optional</small></span><input name="monthly_cap_php" type="number" min="0" step="0.01" placeholder="No maximum"></label>
+          <label class="field checkbox-field"><input name="active" type="checkbox" checked><span>Include in payroll</span></label>
+          <div class="form-actions full-width">
+            <button class="btn-primary" id="saveDeduction" type="submit"><i class="icon" data-lucide="plus"></i>Add schedule</button>
+            <button class="btn-secondary" id="cancelDeductionEdit" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <p class="form-error" id="deductionError" role="alert" hidden></p>
+      </section>
+
+      <section class="card deduction-list">
+        <div class="section-title"><i class="icon" data-lucide="list-checks"></i><div><h2>Current schedules</h2><p>Withholding tax is configured in the annual tax brackets under Payroll rules.</p></div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Deduction</th><th>Rate</th><th>Monthly maximum</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="deductionRows"><tr><td class="empty-state" colspan="5">Loading schedules…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/session.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/selects.js" defer></script>
+  <script src="js/deductions.js" defer></script>
+</body>
+</html>

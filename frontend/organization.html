@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage the departments and positions used by employee records.">
+  <meta name="theme-color" content="#343a40">
+  <meta name="color-scheme" content="light">
+  <title>Departments &amp; Positions | Payroll ABC</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/organization.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <p class="page-notice notice" data-app-notice role="status" aria-live="polite" hidden></p>
+  <div class="app-shell" id="organizationApp" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><i data-lucide="wallet"></i></span>
+        <span><span class="brand-name">Payroll ABC</span><span class="brand-subtitle">Payroll workspace</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="dashboard.html" data-roles="admin"><i class="icon" data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a href="employees.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="users"></i>Employees</a>
+        <a href="organization.html" aria-current="page" data-roles="admin,hr"><i class="icon" data-lucide="building-2"></i>Departments &amp; positions</a>
+        <a href="operations.html" data-roles="admin,hr,manager,accountant"><i class="icon" data-lucide="layers-3"></i>Operations</a>
+        <a href="payroll-rules.html" data-roles="admin,accountant"><i class="icon" data-lucide="sliders-horizontal"></i>Payroll rules</a>
+        <a href="payslip.html" data-roles="admin,accountant,employee"><i class="icon" data-lucide="receipt-text"></i>Payslips</a>
+        <a href="profile.html"><i class="icon" data-lucide="user-round"></i>Account</a>
+      </nav>
+      <div class="sidebar-user">
+        <span class="user-avatar" data-user-initials>?</span>
+        <span><span class="user-email" data-user-email></span><span class="user-role" data-user-role></span></span>
+      </div>
+      <div class="sidebar-footer"><a href="index.html" data-logout><i class="icon" data-lucide="log-out"></i>Sign out</a></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-heading">
+        <div><p class="eyebrow">ORGANIZATION</p><h1>Departments &amp; positions</h1><p>Set up the choices used when adding employee records.</p></div>
+      </header>
+
+      <section class="organization-grid">
+        <article class="card organization-card">
+          <div class="section-title"><i class="icon" data-lucide="building-2"></i><div><h2>Departments</h2><p>Create a department for your organization.</p></div></div>
+          <form id="departmentForm" class="organization-form">
+            <label class="field"><span>Department name</span><input name="department_name" maxlength="100" required placeholder="e.g. Finance"></label>
+            <label class="field"><span>Description <small class="field-help">Optional</small></span><textarea name="descriptions" maxlength="500" rows="3" placeholder="What this department does"></textarea></label>
+            <button class="btn-primary" type="submit"><i class="icon" data-lucide="plus"></i>Add department</button>
+          </form>
+          <p class="form-error" id="departmentError" role="alert" hidden></p>
+          <div class="table-wrap">
+            <table class="data-table"><thead><tr><th>Department</th><th>Description</th><th>Actions</th></tr></thead><tbody id="departmentRows"></tbody></table>
+          </div>
+        </article>
+
+        <article class="card organization-card">
+          <div class="section-title"><i class="icon" data-lucide="briefcase-business"></i><div><h2>Positions</h2><p>Create a position and optionally assign it to a department.</p></div></div>
+          <form id="positionForm" class="organization-form">
+            <label class="field"><span>Position name</span><input name="position_name" maxlength="100" required placeholder="e.g. Payroll Specialist"></label>
+            <label class="field"><span>Department <small class="field-help">Optional</small></span><select name="department_id" id="positionDepartment"><option value="">No department</option></select></label>
+            <button class="btn-primary" type="submit"><i class="icon" data-lucide="plus"></i>Add position</button>
+          </form>
+          <p class="form-error" id="positionError" role="alert" hidden></p>
+          <div class="table-wrap">
+            <table class="data-table"><thead><tr><th>Position</th><th>Department</th><th>Actions</th></tr></thead><tbody id="positionRows"></tbody></table>
+          </div>
+        </article>
+      </section>
+      <p class="organization-note">Departments and positions with employee records cannot be removed, helping preserve payroll history.</p>
+    </main>
+  </div>
+  <dialog class="modal modal-confirm" id="organizationEditDialog" aria-labelledby="organizationEditTitle">
+    <form class="modal-card" id="organizationEditForm">
+      <header class="modal-header">
+        <div><p id="organizationEditEyebrow">ORGANIZATION</p><h2 id="organizationEditTitle">Edit record</h2></div>
+        <button class="btn-icon" type="button" data-close-organization-edit aria-label="Close dialog"><i class="icon" data-lucide="x"></i></button>
+      </header>
+      <label class="field" id="editDepartmentNameField"><span>Department name</span><input name="department_name" maxlength="100" required></label>
+      <label class="field" id="editDepartmentDescriptionField"><span>Description</span><textarea name="descriptions" maxlength="500" rows="3"></textarea></label>
+      <label class="field" id="editPositionNameField" hidden><span>Position name</span><input name="position_name" maxlength="100"></label>
+      <label class="field" id="editPositionDepartmentField" hidden><span>Department</span><select name="department_id" id="editPositionDepartment"><option value="">No department</option></select></label>
+      <p class="form-error" id="organizationEditError" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" data-close-organization-edit>Cancel</button>
+        <button class="btn-primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/session.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/selects.js" defer></script>
+  <script src="js/organization.js" defer></script>
+</body>
+</html>

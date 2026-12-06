@@ -1,0 +1,32 @@
+.attendance-type-editor,
+.attendance-type-list {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    padding: clamp(var(--space-4), 2vw, var(--space-6));
+}
+
+.attendance-type-editor .section-title,
+.attendance-type-list .section-title {
+    margin-bottom: 0;
+}
+
+.attendance-type-editor .form-actions {
+    justify-content: flex-start;
+}
+
+.attendance-type-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+@media (max-width: 700px) {
+    .attendance-type-editor .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-type-editor .form-actions {
+        flex-direction: column;
+    }
+}

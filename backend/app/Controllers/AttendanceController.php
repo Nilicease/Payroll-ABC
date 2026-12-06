@@ -49,9 +49,9 @@ final class AttendanceController
 
     public function list(?int $employeeId): string
     {
-        if ($this->access->userFor(['admin', 'hr', 'manager', 'accountant']) === null) {
+        if ($this->access->userFor(['admin', 'hr', 'manager']) === null) {
             return $this->access->errorFor(
-                ['admin', 'hr', 'manager', 'accountant'],
+                ['admin', 'hr', 'manager'],
                 'Payroll staff access required.'
             );
         }
